@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import {store} from "../redux/store";
 import StorageWrapper from "../components/ecommerce/storage-wrapper";
 import Preloader from "../components/elements/Preloader";
+import FloatingPlantAssistant from "../components/chatbot/FloatingPlantAssistant";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
@@ -16,5 +17,14 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, []);
 
-  return loading ? <Preloader /> : <Provider store={store}><StorageWrapper>{children}</StorageWrapper></Provider>;
+  return loading ? (
+    <Preloader />
+  ) : (
+    <Provider store={store}>
+      <StorageWrapper>
+        {children}
+        <FloatingPlantAssistant />
+      </StorageWrapper>
+    </Provider>
+  );
 }
