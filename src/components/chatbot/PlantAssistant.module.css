@@ -931,3 +931,769 @@ button.dedicatedSendBtn:disabled {
     padding-top: 14px;
   }
 }
+
+
+/* ---------- Rich Chatbot Extensions (Cards, Layout, Cart, Photo, Handoff) ---------- */
+.userBubbleWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 82%;
+}
+
+.userBubbleWrap .userBubble {
+  max-width: 100%;
+}
+
+.uploadedPhotoThumb {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid #d4dfd7;
+}
+
+.redactedNotice {
+  font-style: italic;
+  color: #6b7280 !important;
+  background: #f3f4f6 !important;
+}
+
+.inlinePlantRefBtn {
+  display: inline;
+  border: none;
+  background: #dff0d5;
+  color: #145323;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: inherit;
+  line-height: inherit;
+  transition: background-color 0.15s ease;
+}
+
+.inlinePlantRefBtn:hover {
+  background: #c8e6b7;
+}
+
+.inlinePlantRefStatic {
+  font-weight: 700;
+  color: #145323;
+}
+
+.cardsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.plantCard {
+  background: #ffffff;
+  border: 1px solid #d9e5dc;
+  border-radius: 14px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(20, 83, 35, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.plantCardCompact {
+  padding: 10px;
+}
+
+.plantCardHighlighted {
+  border-color: #17612b;
+  box-shadow: 0 0 0 2px rgba(23, 97, 43, 0.25);
+}
+
+.plantCardMedia {
+  position: relative;
+  width: 100%;
+  height: 170px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f3f7f4;
+  border: 1px solid #e5ede7;
+}
+
+.plantCardCompact .plantCardMedia {
+  height: 140px;
+}
+
+.plantCardImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.plantCardMediaFallback {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  border-radius: 10px;
+  background: #ebf5df;
+  color: #17612b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plantCardCompact .plantCardMediaFallback {
+  height: 96px;
+}
+
+.plantRefOverlay {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.plantCardHeaderInfo {
+  min-width: 0;
+}
+
+.plantCardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plantRefBadge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #145323;
+  background: #ebf5df;
+  border-radius: 6px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+
+.plantCardName {
+  margin: 0;
+  font-family: "Quicksand", "Lato", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #163d1e;
+  line-height: 1.25;
+}
+
+.plantBotanicName {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  font-style: italic;
+  color: #526158;
+}
+
+.plantPriceStockRow {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.plantPrice {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #145323;
+}
+
+.plantCurrency {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #526158;
+}
+
+.plantStockNote {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 9999px;
+}
+
+.plantStockIn {
+  background: #ebf5df;
+  color: #17612b;
+}
+
+.plantStockOut {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.plantNetpsOnlyNotice {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7c5810;
+  background: #fef7e0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.plantBadgesRow,
+.plantAttrRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.plantBadgePill {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #145323;
+  background: #eef6e4;
+  border: 1px solid #d2e4c4;
+  border-radius: 9999px;
+  padding: 2px 7px;
+}
+
+.plantAttrPill {
+  font-size: 10.5px;
+  color: #374151;
+  background: #f4f7f5;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.plantDesc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #4b5563;
+}
+
+.plantCardCompact .plantDesc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.plantQtyBox {
+  font-size: 11.5px;
+  color: #163d1e;
+  background: #f4faee;
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+.plantCautionBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11px;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+.plantVariantRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plantVariantLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+}
+
+.plantVariantSelect {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #d4dfd7;
+  background: #ffffff;
+  font-size: 12px;
+  color: #1f2937;
+  padding: 0 8px;
+}
+
+.plantCardActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.plantActionPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  border-radius: 9999px;
+  background: #145926;
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.plantActionPrimary:hover:not(:disabled) {
+  background: #1c7333;
+}
+
+.plantActionPrimary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.plantActionSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #2b6e3c;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #174e25;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.plantActionSecondary:hover {
+  background: #ebf5df;
+}
+
+.plantActionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #17612b;
+  text-decoration: none;
+  padding: 5px 8px;
+}
+
+.plantActionLink:hover {
+  text-decoration: underline;
+}
+
+.richPanelCard {
+  background: #f9fcf7;
+  border: 1px solid #d4e4cf;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #1f2937;
+}
+
+.richPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.richPanelMeta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #17612b;
+}
+
+.layoutRowsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.layoutRowBox {
+  background: #ffffff;
+  border: 1px solid #e2ece0;
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+
+.layoutRowTitle {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  margin-bottom: 4px;
+}
+
+.layoutRowName {
+  font-weight: 700;
+  text-transform: capitalize;
+  color: #145323;
+}
+
+.layoutRowMetrics {
+  color: #526158;
+}
+
+.layoutItemsUl {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+
+.richPanelSummary {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #374151;
+}
+
+.cartItemsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cartItemRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.cartItemName {
+  font-weight: 600;
+}
+
+.cartItemSize,
+.cartItemQty {
+  color: #526158;
+}
+
+.cartItemPrice {
+  font-weight: 700;
+  color: #145323;
+}
+
+.cartDisclaimer {
+  margin: 0;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.handoffBanner {
+  background: #f4faee;
+  border: 1px solid #c5dccb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: #1f2937;
+}
+
+.handoffBannerText p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.handoffBannerText a {
+  color: #145926;
+  font-weight: 600;
+}
+
+.metaFooterNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.netpsAttributionLink {
+  font-size: 11px;
+  color: #4b5563;
+  text-decoration: underline;
+  width: fit-content;
+}
+
+.guidanceDisclaimer {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #6b7280;
+}
+
+.chatErrorBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.chatErrorBanner button {
+  border: none;
+  background: transparent;
+  color: #991b1b;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.turnLimitBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #fefce8;
+  border: 1px solid #fde047;
+  color: #854d0e;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.floatingFooterActions {
+  display: flex;
+  gap: 8px;
+}
+
+.charCounter {
+  font-size: 10.5px;
+  color: #6b7280;
+  text-align: right;
+  margin-bottom: 2px;
+}
+
+.hiddenFileInput {
+  display: none;
+}
+
+.photoUploadBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid #d4dfd7;
+  background: #ffffff;
+  color: #17612b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.photoUploadBtn:hover:not(:disabled) {
+  background: #ebf5df;
+  border-color: #1b6b2f;
+}
+
+.photoUploadBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dedicatedTopBarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.unavailableCardBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+  gap: 12px;
+}
+
+.unavailableCardBody h3 {
+  margin: 0;
+  font-family: "Quicksand", "Lato", sans-serif;
+  color: #163d1e;
+}
+
+.unavailableCardBody p {
+  margin: 0;
+  max-width: 440px;
+  color: #4b5563;
+  font-size: 14.5px;
+}
+
+/* Handoff Modal */
+.handoffModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(15, 34, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.handoffModalCard {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #d4dfd7;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+  padding: 18px;
+  font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.handoffModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.handoffModalHeader h4 {
+  margin: 0;
+  font-family: "Quicksand", "Lato", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #163d1e;
+}
+
+.handoffModalHeader p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #526158;
+}
+
+.handoffModalClose {
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.handoffModalClose:hover {
+  background: #f3f4f6;
+}
+
+.handoffForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.handoffFormError {
+  margin: 0;
+  font-size: 12px;
+  color: #991b1b;
+  background: #fef2f2;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.handoffField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.handoffField span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.handoffField input,
+.handoffField textarea {
+  border: 1px solid #d4dfd7 !important;
+  border-radius: 10px !important;
+  padding: 8px 11px !important;
+  font-size: 13.5px !important;
+  color: #1f2937 !important;
+  background: #ffffff !important;
+  outline: none;
+  height: auto !important;
+}
+
+.handoffField input:focus,
+.handoffField textarea:focus {
+  border-color: #17612b !important;
+}
+
+.handoffFormActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.handoffCancelBtn {
+  border: 1px solid #d4dfd7;
+  background: #ffffff;
+  color: #374151;
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.handoffSuccessBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 14px 6px;
+}
+
+.handoffSuccessBox h5 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #163d1e;
+}
+
+.handoffSuccessBox p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #4b5563;
+}

@@ -3,11 +3,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { RotateCcw, X, Minus } from "lucide-react";
+import { Camera, Mail, Minus, RotateCcw, X } from "lucide-react";
 import styles from "./PlantAssistant.module.css";
 import {
   CHAT_FLOATING_SCROLL_KEY,
   FLOATING_POPULAR_QUESTIONS,
+  MAX_CHAT_MESSAGE_LENGTH,
+  MAX_SESSION_PHOTOS,
 } from "./chatData";
 import {
   BotFaceIcon,
@@ -17,6 +19,15 @@ import {
   SendChevronIcon,
   TwinLeafIcon,
 } from "./ChatbotIcons";
+import {
+  ChatbotAttributionAndDisclaimer,
+  ChatbotCartCard,
+  ChatbotHandoffBanner,
+  ChatbotHandoffModal,
+  ChatbotLayoutCard,
+  ChatbotProductCard,
+  formatMessageWithPlantRefs,
+} from "./ChatbotRichContent";
 import { usePlantChat, usePlantChatOpen } from "./usePlantChat";
 
 const EXCLUDED_CHATBOT_PREFIXES = [
@@ -31,31 +42,46 @@ const EXCLUDED_CHATBOT_PREFIXES = [
 export default function FloatingPlantAssistant() {
   const [isOpen, setIsOpen] = usePlantChatOpen();
   const [animateOpen, setAnimateOpen] = useState(false);
+  const [highlightedRef, setHighlightedRef] = useState<string | null>(null);
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  const [handoffPrefill, setHandoffPrefill] = useState("");
   const pathname = usePathname();
   const router = useRouter();
   const scrollBodyRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const hideChatbot =
     !pathname ||
     EXCLUDED_CHATBOT_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   const {
+    statusChecked,
+    available,
+    greeting,
+    sessionDisclaimer,
     messages,
+    photoCount,
+    turnLimitReached,
+    errorMessage,
+    clearError,
     inputValue,
     setInputValue,
     isTyping,
     sendMessage,
+    uploadPhoto,
+    submitHandoff,
     resetChat,
-  } = usePlantChat();
+  } = usePlantChat({ active: !hideChatbot && isOpen });
 
   const prevMessageCountRef = useRef(messages.length);
   const prevTypingRef = useRef(isTyping);
 
-  // Restore exact scroll position when opening or returning from an excluded route
   useLayoutEffect(() => {
     if (hideChatbot || !isOpen || !scrollBodyRef.current) return;
     try {
-      const savedScroll = window.sessionStorage.getItem(CHAT_FLOATING_SCROLL_KEY);
+      const savedScroll = window.sessionStorage.getItem(
+        CHAT_FLOATING_SCROLL_KEY
+      );
       if (savedScroll !== null) {
         const parsed = Number(savedScroll);
         if (!Number.isNaN(parsed)) {
@@ -67,7 +93,6 @@ export default function FloatingPlantAssistant() {
     }
   }, [hideChatbot, isOpen]);
 
-  // Only auto-scroll to bottom when a new message is added or typing begins
   useEffect(() => {
     const hasNewMessage = messages.length > prevMessageCountRef.current;
     const startedTyping = !prevTypingRef.current && isTyping;
@@ -75,7 +100,12 @@ export default function FloatingPlantAssistant() {
     prevMessageCountRef.current = messages.length;
     prevTypingRef.current = isTyping;
 
-    if (!hideChatbot && isOpen && (hasNewMessage || startedTyping) && scrollBodyRef.current) {
+    if (
+      !hideChatbot &&
+      isOpen &&
+      (hasNewMessage || startedTyping) &&
+      scrollBodyRef.current
+    ) {
       scrollBodyRef.current.scrollTo({
         top: scrollBodyRef.current.scrollHeight,
         behavior: "smooth",
@@ -101,16 +131,36 @@ export default function FloatingPlantAssistant() {
     } catch {
       // Ignore storage errors
     }
-    resetChat();
+    void resetChat();
   };
 
-  if (hideChatbot) {
+  const handleJumpToRef = (ref: string) => {
+    setHighlightedRef(ref);
+    const el = document.getElementById(`chatbot-card-${ref}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setTimeout(() => setHighlightedRef(null), 1800);
+  };
+
+  const handleOpenHandoff = (prefill = "") => {
+    setHandoffPrefill(prefill);
+    setHandoffOpen(true);
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file) {
+      void uploadPhoto(file);
+    }
+  };
+
+  if (hideChatbot || !statusChecked || !available) {
     return null;
   }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    sendMessage(inputValue);
+    void sendMessage(inputValue);
   };
 
   const handleOpenFullChat = () => {
@@ -145,6 +195,15 @@ export default function FloatingPlantAssistant() {
             </div>
 
             <div className={styles.floatingHeaderActions}>
+              <button
+                type="button"
+                className={styles.headerIconBtn}
+                onClick={() => handleOpenHandoff("")}
+                aria-label="Contact nursery staff"
+                title="Contact Nursery Staff"
+              >
+                <Mail size={15} />
+              </button>
               {messages.length > 0 && (
                 <button
                   type="button"
@@ -183,10 +242,7 @@ export default function FloatingPlantAssistant() {
             onScroll={handleBodyScroll}
             className={styles.floatingBody}
           >
-            <p className={styles.floatingWelcomeBubble}>
-              Hello! 👋 Welcome to Glen Echo Nurseries. How can I help you
-              today?
-            </p>
+            <p className={styles.floatingWelcomeBubble}>{greeting}</p>
 
             {messages.length === 0 ? (
               <>
@@ -198,7 +254,7 @@ export default function FloatingPlantAssistant() {
                         key={item.id}
                         type="button"
                         className={styles.floatingQuestionBtn}
-                        onClick={() => sendMessage(item.prompt)}
+                        onClick={() => void sendMessage(item.prompt)}
                       >
                         <span className={styles.floatingQuestionIcon}>
                           <PopularQuestionIcon
@@ -233,36 +289,112 @@ export default function FloatingPlantAssistant() {
                     <TwinLeafIcon size={24} color="#1E5B2B" />
                   </div>
                 </div>
+
+                {sessionDisclaimer && (
+                  <p className={styles.guidanceDisclaimer}>
+                    {sessionDisclaimer}
+                  </p>
+                )}
               </>
             ) : (
               <div className={styles.messagesList}>
-                {messages.map((msg) =>
-                  msg.sender === "user" ? (
-                    <div key={msg.id} className={styles.messageRowUser}>
-                      <p className={styles.userBubble}>{msg.text}</p>
-                    </div>
-                  ) : (
+                {messages.map((msg, msgIndex) => {
+                  const isLatestMsg = msgIndex === messages.length - 1;
+                  if (msg.sender === "user") {
+                    return (
+                      <div key={msg.id} className={styles.messageRowUser}>
+                        <div className={styles.userBubbleWrap}>
+                          {msg.photoPreviewUrl && (
+                            <img
+                              src={msg.photoPreviewUrl}
+                              alt="Uploaded plant"
+                              className={styles.uploadedPhotoThumb}
+                            />
+                          )}
+                          <p
+                            className={`${styles.userBubble} ${
+                              msg.isRedacted ? styles.redactedNotice : ""
+                            }`}
+                          >
+                            {msg.text}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
                     <div key={msg.id} className={styles.messageRowBot}>
                       <div className={styles.botBubbleWrap}>
-                        <p className={styles.botBubble}>{msg.text}</p>
-                        {msg.followUps && msg.followUps.length > 0 && (
-                          <div className={styles.followUpRow}>
-                            {msg.followUps.map((chip) => (
-                              <button
-                                key={chip}
-                                type="button"
-                                className={styles.followUpChip}
-                                onClick={() => sendMessage(chip)}
-                              >
-                                {chip}
-                              </button>
+                        <div
+                          className={`${styles.botBubble} ${
+                            msg.isRedacted ? styles.redactedNotice : ""
+                          }`}
+                        >
+                          {msg.isRedacted
+                            ? "Message content removed"
+                            : formatMessageWithPlantRefs(
+                                msg.text,
+                                msg.cards,
+                                handleJumpToRef
+                              )}
+                        </div>
+
+                        {msg.cards && msg.cards.length > 0 && (
+                          <div className={styles.cardsStack}>
+                            {msg.cards.map((card) => (
+                              <ChatbotProductCard
+                                key={`${msg.id}-${card.ref}`}
+                                card={card}
+                                compact
+                                highlighted={highlightedRef === card.ref}
+                                onAskStaff={(prefill) =>
+                                  handleOpenHandoff(prefill)
+                                }
+                              />
                             ))}
                           </div>
                         )}
+
+                        {msg.layout && <ChatbotLayoutCard layout={msg.layout} />}
+
+                        {msg.cart && <ChatbotCartCard cart={msg.cart} />}
+
+                        {msg.handoff && (
+                          <ChatbotHandoffBanner
+                            handoff={msg.handoff}
+                            onOpenModal={(prefill) =>
+                              handleOpenHandoff(prefill)
+                            }
+                          />
+                        )}
+
+                        <ChatbotAttributionAndDisclaimer
+                          attribution={msg.attribution}
+                          disclaimer={msg.disclaimer}
+                        />
+
+                        {isLatestMsg &&
+                          msg.followUps &&
+                          msg.followUps.length > 0 && (
+                            <div className={styles.followUpRow}>
+                              {msg.followUps.map((chip) => (
+                                <button
+                                  key={chip}
+                                  type="button"
+                                  className={styles.followUpChip}
+                                  disabled={isTyping || turnLimitReached}
+                                  onClick={() => void sendMessage(chip)}
+                                >
+                                  {chip}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                       </div>
                     </div>
-                  )
-                )}
+                  );
+                })}
 
                 {isTyping && (
                   <div className={styles.messageRowBot}>
@@ -278,41 +410,110 @@ export default function FloatingPlantAssistant() {
                 )}
               </div>
             )}
+
+            {errorMessage && (
+              <div className={styles.chatErrorBanner} role="alert">
+                <span>{errorMessage}</span>
+                <button
+                  type="button"
+                  onClick={clearError}
+                  aria-label="Dismiss error"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+
+            {turnLimitReached && (
+              <div className={styles.turnLimitBanner}>
+                <span>Conversation limit reached.</span>
+                <button
+                  type="button"
+                  className={styles.plantActionPrimary}
+                  onClick={handleResetChat}
+                >
+                  Start New Conversation
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Open Full Chat & Message Input */}
           <footer className={styles.floatingFooter}>
-            <button
-              type="button"
-              className={styles.openFullChatBtn}
-              onClick={handleOpenFullChat}
-            >
-              <OpenFullChatIcon size={16} />
-              <span>Open Full Chat</span>
-            </button>
+            <div className={styles.floatingFooterActions}>
+              <button
+                type="button"
+                className={styles.openFullChatBtn}
+                onClick={handleOpenFullChat}
+              >
+                <OpenFullChatIcon size={16} />
+                <span>Open Full Chat</span>
+              </button>
+            </div>
+
+            {inputValue.length > 750 && (
+              <div className={styles.charCounter}>
+                {inputValue.length}/{MAX_CHAT_MESSAGE_LENGTH}
+              </div>
+            )}
 
             <form
               onSubmit={handleSubmit}
               className={styles.floatingInputForm}
             >
               <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoChange}
+                className={styles.hiddenFileInput}
+                aria-label="Upload a plant photo"
+              />
+              <button
+                type="button"
+                className={styles.photoUploadBtn}
+                disabled={
+                  isTyping ||
+                  turnLimitReached ||
+                  photoCount >= MAX_SESSION_PHOTOS
+                }
+                onClick={() => fileInputRef.current?.click()}
+                title={
+                  photoCount >= MAX_SESSION_PHOTOS
+                    ? "Photo limit reached (5/5)"
+                    : `Identify a plant by photo (${MAX_SESSION_PHOTOS - photoCount} left)`
+                }
+                aria-label="Identify plant from photo"
+              >
+                <Camera size={18} />
+              </button>
+              <input
                 type="text"
                 className={styles.floatingInput}
                 placeholder="Type a message..."
                 value={inputValue}
+                maxLength={MAX_CHAT_MESSAGE_LENGTH}
+                disabled={isTyping || turnLimitReached}
                 onChange={(e) => setInputValue(e.target.value)}
                 aria-label="Type a message to the AI plant assistant"
               />
               <button
                 type="submit"
                 className={styles.sendCircleBtn}
-                disabled={!inputValue.trim() || isTyping}
+                disabled={!inputValue.trim() || isTyping || turnLimitReached}
                 aria-label="Send message"
               >
                 <SendChevronIcon size={19} />
               </button>
             </form>
           </footer>
+
+          <ChatbotHandoffModal
+            open={handoffOpen}
+            initialMessage={handoffPrefill}
+            onClose={() => setHandoffOpen(false)}
+            onSubmit={submitHandoff}
+          />
         </section>
       )}
 

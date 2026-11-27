@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
         hostname: "192.168.0.114",
         port: "5001",
       },
+      {
+        protocol: "https",
+        hostname: "qscaping.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.qscaping.com",
+      },
     ],
   },
 };

@@ -7,7 +7,7 @@ import { TbBriefcase } from "react-icons/tb";
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { FaTags } from "react-icons/fa";
 import { FaBullseye, FaCertificate, FaCircleUser } from "react-icons/fa6";
-import { Settings } from "lucide-react";
+import { Bot, Settings, Sprout, UploadCloud } from "lucide-react";
 import { BsArchiveFill } from "react-icons/bs";
 import { PiFlagBannerFill } from "react-icons/pi";
 
@@ -61,7 +61,22 @@ export const navItems = [
     title: "Banner Management",
     url: "/admin/banner-management",
     icon: <PiFlagBannerFill />,
-  }, 
+  },
+  {
+    title: "AI Chatbot",
+    url: "/admin/chatbot",
+    icon: <Bot />,
+  },
+  {
+    title: "NetPS Importer",
+    url: "/admin/netps",
+    icon: <UploadCloud />,
+  },
+  {
+    title: "Plant Matches",
+    url: "/admin/plant-matches",
+    icon: <Sprout />,
+  },
   {
     title: "Settings",
     url: "/admin/settings",

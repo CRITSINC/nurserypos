@@ -20,12 +20,22 @@ const baseQuery = fetchBaseQuery({
   baseUrl,
   credentials: "include",
 
-prepareHeaders: (headers, { getState, endpoint }) => {
-  const token = (getState() as RootState).auth.accessToken;
+prepareHeaders: (headers, { getState }) => {
+  const stateToken = (getState() as RootState).auth.accessToken;
+  const storageToken =
+    typeof window !== "undefined"
+      ? window.localStorage.getItem("accessToken")
+      : null;
+  const token =
+    stateToken && stateToken !== "null" && stateToken !== "undefined"
+      ? stateToken
+      : storageToken && storageToken !== "null" && storageToken !== "undefined"
+      ? storageToken
+      : null;
 
   if (token) {
-    headers.set("Authorization", `Bearer ${token}`); 
-  } 
+    headers.set("Authorization", `Bearer ${token}`);
+  }
 
   return headers;
 }
@@ -84,6 +94,9 @@ const baseQueryWithReAuth: BaseQueryFn<
     } 
     else{
       api.dispatch(clearAuth());
+      if (typeof window !== "undefined") {
+        removeRoleCookie();
+      }
     }
 
 
@@ -134,7 +147,14 @@ export const api = createApi({
     "HomepageBanners",
     "CurrencyRate",
     "PriceLevel",
-    "TaxClass"
+    "TaxClass",
+    "ChatbotConfig",
+    "ChatbotMetrics",
+    "ChatbotCoverage",
+    "ChatbotHandoffs",
+    "NetpsImports",
+    "PlantMatches",
+    "NetpsPurge",
   ],
 
   endpoints: (builder) => ({
