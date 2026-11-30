@@ -12,11 +12,23 @@ import { Button, buttonVariants } from "@/components/admin/ui/button";
 import { Sidebar, SidebarContent } from "@/components/admin/ui/sidebar";
 import { useSidebar } from "@/components/admin/ui/sidebar";
 import useLogout from "@/hooks/useLogout";
+import { useAppSelector } from "@/redux/hooks";
+import { isPlantReviewerRole } from "@/constants/roles";
+
+const PLANT_REVIEWER_NAV_URLS = new Set([
+  "/admin/chatbot",
+  "/admin/netps",
+  "/admin/plant-matches",
+]);
 
 export default function AppSidebar() {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const logout = useLogout();
+  const role = useAppSelector((state) => state.auth.user?.roles?.role);
+  const visibleNavItems = isPlantReviewerRole(role)
+    ? navItems.filter((item) => PLANT_REVIEWER_NAV_URLS.has(item.url))
+    : navItems;
   return (
   <Sidebar className="shadow-md">
     <SidebarContent className="flex h-full flex-col">
@@ -36,7 +48,7 @@ export default function AppSidebar() {
       {/* Scrollable Menu */}
       <div className="flex-1 overflow-y-auto px-2">
         <ul className="flex flex-col gap-y-1">
-          {navItems.map((navItem, index) => (
+          {visibleNavItems.map((navItem, index) => (
             <li key={`nav-item-${index}`}>
               <Link
                 onClick={isMobile ? () => setOpenMobile(false) : undefined}

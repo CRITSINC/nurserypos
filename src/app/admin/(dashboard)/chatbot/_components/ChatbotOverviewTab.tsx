@@ -15,6 +15,7 @@ import {
   useGetChatbotCoverageQuery,
   useGetChatbotMetricsQuery,
 } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import {
   Card,
   CardContent,
@@ -30,6 +31,7 @@ export default function ChatbotOverviewTab() {
     data: metricsRes,
     isLoading: metricsLoading,
     isError: metricsError,
+    error: metricsErrObj,
     refetch: refetchMetrics,
   } = useGetChatbotMetricsQuery();
 
@@ -37,6 +39,7 @@ export default function ChatbotOverviewTab() {
     data: coverageRes,
     isLoading: coverageLoading,
     isError: coverageError,
+    error: coverageErrObj,
     refetch: refetchCoverage,
   } = useGetChatbotCoverageQuery();
 
@@ -78,7 +81,12 @@ export default function ChatbotOverviewTab() {
       {metricsError ? (
         <Card>
           <CardContent className="flex items-center justify-between p-6 text-sm text-destructive">
-            <span>Unable to load chatbot metrics.</span>
+            <span>
+              {extractAdminErrorMessage(
+                metricsErrObj,
+                "Unable to load chatbot metrics."
+              )}
+            </span>
             <Button variant="outline" size="sm" onClick={() => refetchMetrics()}>
               Retry
             </Button>
@@ -211,7 +219,12 @@ export default function ChatbotOverviewTab() {
               </div>
             ) : coverageError || !coverage ? (
               <div className="flex items-center justify-between text-sm text-destructive">
-                <span>Unable to load coverage statistics.</span>
+                <span>
+                  {extractAdminErrorMessage(
+                    coverageErrObj,
+                    "Unable to load coverage statistics."
+                  )}
+                </span>
                 <Button
                   variant="outline"
                   size="sm"

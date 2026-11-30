@@ -18,6 +18,7 @@ import {
   useRejectPlantProductMutation,
   useRevokePlantMatchMutation,
 } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import type { PlantProductMatchItem } from "@/types/chatbot.types";
 import {
   Sheet,
@@ -50,19 +51,6 @@ function getNetpsPlant(match: PlantProductMatchItem) {
   return match.netpsPlant ?? match.NetpsPlant ?? null;
 }
 
-function extractErrorMsg(err: unknown, fallback: string): string {
-  const e = err as {
-    data?: { error?: string | { message?: string }; message?: string };
-  };
-  return (
-    (typeof e?.data?.error === "string"
-      ? e.data.error
-      : e?.data?.error?.message) ||
-    e?.data?.message ||
-    fallback
-  );
-}
-
 function PlantMatchDetailContent({
   productId,
 }: {
@@ -75,6 +63,7 @@ function PlantMatchDetailContent({
     data: detailRes,
     isLoading: detailLoading,
     isError: detailError,
+    error: detailErrObj,
     refetch: refetchDetail,
   } = useGetPlantMatchDetailQuery(productId ?? 0, {
     skip: !productId,
@@ -113,7 +102,7 @@ function PlantMatchDetailContent({
       void refetchDetail();
       void refetchAudits();
     } catch (err) {
-      toasterError(extractErrorMsg(err, "Unable to approve match."));
+      toasterError(extractAdminErrorMessage(err, "Unable to approve match."));
     }
   };
 
@@ -128,7 +117,7 @@ function PlantMatchDetailContent({
       void refetchDetail();
       void refetchAudits();
     } catch (err) {
-      toasterError(extractErrorMsg(err, "Unable to revoke match."));
+      toasterError(extractAdminErrorMessage(err, "Unable to revoke match."));
     }
   };
 
@@ -144,7 +133,7 @@ function PlantMatchDetailContent({
       void refetchDetail();
       void refetchAudits();
     } catch (err) {
-      toasterError(extractErrorMsg(err, "Unable to reject product."));
+      toasterError(extractAdminErrorMessage(err, "Unable to reject product."));
     }
   };
 
@@ -166,7 +155,7 @@ function PlantMatchDetailContent({
       void refetchDetail();
       void refetchAudits();
     } catch (err) {
-      toasterError(extractErrorMsg(err, "Unable to flag product."));
+      toasterError(extractAdminErrorMessage(err, "Unable to flag product."));
     }
   };
 
@@ -179,7 +168,10 @@ function PlantMatchDetailContent({
             </div>
           ) : detailError || !detail ? (
             <div className="rounded-lg border p-4 text-sm text-destructive">
-              Unable to load product match details.
+              {extractAdminErrorMessage(
+                detailErrObj,
+                "Unable to load product match details."
+              )}
             </div>
           ) : (
             <Tabs defaultValue="candidates" className="space-y-4">

@@ -361,11 +361,9 @@ export interface ChatbotMetrics {
   };
 }
 
-export interface AdminChatbotConfig {
-  id: number;
+export interface AdminChatbotConfigEditableFields {
   enabled: boolean;
   netps_data_enabled: boolean;
-  purge_generation: number;
   default_zone: string;
   recommendations_per_answer: number;
   native_min: number;
@@ -376,6 +374,14 @@ export interface AdminChatbotConfig {
   retention_days: number;
   plant_category_ids: number[] | null;
   daily_cost_budget_cents: number | null;
+}
+
+export type UpdateAdminChatbotConfigRequest =
+  Partial<AdminChatbotConfigEditableFields>;
+
+export interface AdminChatbotConfig extends AdminChatbotConfigEditableFields {
+  id: number;
+  purge_generation: number;
   updated_by: number | null;
   updated_at?: string;
   updatedAt?: string;

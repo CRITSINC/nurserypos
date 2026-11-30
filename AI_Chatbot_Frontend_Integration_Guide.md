@@ -853,6 +853,8 @@ The admin portal powers the internal back-office screens needed to operate the A
   ```
 - **Required Role (`src/middleware/auth-plant-reviewer.ts`):** User role must be `'admin'` or `'plant_reviewer'` (case-insensitive).
 - **Error Payload Formats:** Handle both `{ success: false, error: "<string>" }` (from `errorMiddleware`) and `{ success: false, error: { message: "<string>" } }` (from inline admin controller validation/404 responses).
+- **Strict Auth Enforcement:** Every endpoint under `/api/v1/admin/netps/*`, `/api/v1/admin/plant-matches/*`, and `/api/v1/admin/chatbot/*` enforces `accessControl` + `accessPlantReviewer` (`401` when missing token, `403` when invalid token or non-admin/non-reviewer role).
+- **AI Chatbot Read-Only Isolation:** Public AI chatbot tools and catalog searches (`search_plants`, `build_cart`, `zone_resolver`, vision catalog lookup) run with strict read-only database access (`chatbot_readonly` PostgreSQL role + `READ ONLY` transactions + runtime ORM/SQL guards) and cannot insert, update, or delete any catalog, NetPS, user, order, or config records.
 - **Compliance Rule R12:** **No admin endpoint edits NetPS-derived botanical attributes.** Staff only review/approve/reject/revoke the link (`PlantProductMatch`) between a Lightspeed `Product` and a `NetpsPlant`, or edit `ChatbotConfig` operational settings.
 - **Human Review Protection:** Re-running matching (`POST /match-runs`) never overwrites `approved`, `rejected`, or `needs_info` decisions made by staff.
 
@@ -1263,7 +1265,9 @@ Retrieves the singleton configuration row (`id = 1`).
 ### 13.5 `PUT /api/v1/admin/chatbot/config`
 Updates chatbot operational settings. Note: `daily_cost_budget_cents` acts only as a tighter cap (`min(ENV, DB)`), so DB cannot exceed `CHATBOT_DAILY_COST_BUDGET_CENTS`.
 
-- **Request Body (partial or full fields):**
+The backend enforces an explicit field allowlist, so only the editable fields shown below are accepted; read-only/internal fields such as `id`, `purge_generation`, `updated_by`, `createdAt`, and `updatedAt` are ignored if included in the payload.
+
+- **Request Body (partial or full editable fields):**
 ```json
 {
   "enabled": true,
@@ -1713,7 +1717,7 @@ export const chatbotAdminApi = {
 
 When comparing `AI_Chatbot_Backend_Execution_Plan (1).md` against the actual mounted backend code:
 1. **`zone-lookup/import` and `zone-lookup/verify` (Plan §8.2):** These two endpoints are **not** mounted in `src/router/admin/chatbot.ts`. Zone lookup records are managed directly in the `zone_lookup` PostgreSQL table.
-2. **Admin Auth Middleware State in Routers:** `GET /admin/netps/imports`, `GET /admin/netps/imports/:id`, `POST /admin/netps/purge`, and `GET /admin/netps/purge-status` currently enforce `accessControl` + `accessPlantReviewer` (`admin` or `plant_reviewer` JWT), while `POST /admin/netps/imports`, `POST /admin/netps/match-runs`, `src/router/admin/plant-matches.ts`, and `src/router/admin/chatbot.ts` currently have those middlewares commented out. Always send `Authorization: Bearer <token>` on every `/api/v1/admin/*` call so the frontend works seamlessly once auth middleware is re-enabled everywhere.
+2. **Admin Auth Middleware Enforced Everywhere:** All routes in `src/router/admin/netps.ts`, `src/router/admin/plant-matches.ts`, and `src/router/admin/chatbot.ts` enforce `accessControl` + `accessPlantReviewer` (`admin` or `plant_reviewer` JWT). Unauthenticated requests return `401` and unauthorized roles return `403`, so the admin frontend must always send `Authorization: Bearer <token>` on every `/api/v1/admin/*` call (including `POST /admin/netps/imports`, `POST /admin/netps/match-runs`, `/admin/plant-matches/*`, and `/admin/chatbot/*`).
 3. **Upload File Size Limit:** Plan §8.2 mentions 100 MB, whereas `src/controllers/admin/netps.ts` (per Errata E5) allows up to **500 MB**.
 4. **Handoff Response Shape:** `POST /api/v1/chatbot/sessions/:id/handoff` returns `{ status: "queued", email }` (without `handoffId` or `message`).
 

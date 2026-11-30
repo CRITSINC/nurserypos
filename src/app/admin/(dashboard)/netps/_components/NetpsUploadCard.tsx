@@ -14,6 +14,7 @@ import {
   useLazyGetNetpsImportRunQuery,
   useUploadNetpsCsvMutation,
 } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import type {
   NetpsImportAsyncResponse,
   NetpsImportMode,
@@ -169,16 +170,9 @@ export default function NetpsUploadCard() {
       }
       handleClearFile();
     } catch (err: unknown) {
-      const e = err as {
-        data?: { error?: string | { message?: string }; message?: string };
-      };
-      const msg =
-        (typeof e?.data?.error === "string"
-          ? e.data.error
-          : e?.data?.error?.message) ||
-        e?.data?.message ||
-        "Unable to upload NetPS CSV.";
-      toasterError(msg);
+      toasterError(
+        extractAdminErrorMessage(err, "Unable to upload NetPS CSV.")
+      );
     }
   };
 

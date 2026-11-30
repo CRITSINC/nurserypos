@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-table";
 import { Eye, RefreshCw, X } from "lucide-react";
 import { useListNetpsImportsQuery } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import type { NetpsImportRun } from "@/types/chatbot.types";
 import DataTable from "@/components/admin/shared/table/DataTable";
 import TableSkeleton from "@/components/admin/shared/table/TableSkeleton";
@@ -57,12 +58,13 @@ export default function NetpsImportsTable() {
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [selectedRun, setSelectedRun] = useState<NetpsImportRun | null>(null);
 
-  const { data, isLoading, isError, refetch } = useListNetpsImportsQuery({
-    page,
-    pageSize,
-    status: statusFilter !== "all" ? statusFilter : undefined,
-    mode: modeFilter !== "all" ? modeFilter : undefined,
-  });
+  const { data, isLoading, isError, error, refetch } =
+    useListNetpsImportsQuery({
+      page,
+      pageSize,
+      status: statusFilter !== "all" ? statusFilter : undefined,
+      mode: modeFilter !== "all" ? modeFilter : undefined,
+    });
 
   const runs = data?.data?.runs ?? [];
   const total = data?.data?.total ?? 0;
@@ -211,7 +213,10 @@ export default function NetpsImportsTable() {
           />
         ) : isError ? (
           <TableError
-            errorMessage="Unable to load NetPS import runs."
+            errorMessage={extractAdminErrorMessage(
+              error,
+              "Unable to load NetPS import runs."
+            )}
             refetch={refetch}
           />
         ) : (

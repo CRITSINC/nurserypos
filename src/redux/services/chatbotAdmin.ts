@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { pickEditableChatbotConfigFields } from "@/lib/chatbotAdminApi";
 import type {
   AdminChatbotConfig,
   AdminHandoffItem,
@@ -15,6 +16,7 @@ import type {
   PlantMatchStatus,
   PlantProductMatchItem,
   PurgeStatusResponse,
+  UpdateAdminChatbotConfigRequest,
 } from "@/types/chatbot.types";
 
 interface AdminEnvelope<T> {
@@ -313,13 +315,13 @@ export const chatbotAdminRtkApi = api.injectEndpoints({
 
     updateChatbotConfig: builder.mutation<
       AdminEnvelope<AdminChatbotConfig>,
-      Partial<AdminChatbotConfig>
+      UpdateAdminChatbotConfigRequest
     >({
       query: (updates) => ({
         url: "admin/chatbot/config",
         method: "PUT",
         headers: getAdminAuthHeader(),
-        body: updates,
+        body: pickEditableChatbotConfigFields(updates),
       }),
       invalidatesTags: ["ChatbotConfig", "ChatbotMetrics"],
     }),

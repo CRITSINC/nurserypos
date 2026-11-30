@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  isAdminPortalRole,
+  isAdminRole,
+  isPlantReviewerRole,
+} from "@/constants/roles";
 
 const AUTH_ROUTES = [
   "/login",
@@ -8,6 +13,19 @@ const AUTH_ROUTES = [
 ];
 
 const ADMIN_PREFIX = "/admin";
+
+const PLANT_REVIEWER_ALLOWED_PREFIXES = [
+  "/admin/plant-matches",
+  "/admin/netps",
+  "/admin/chatbot",
+  "/admin/edit-profile",
+];
+
+function isPlantReviewerAllowedPath(pathname: string): boolean {
+  return PLANT_REVIEWER_ALLOWED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -30,9 +48,15 @@ export function proxy(request: NextRequest) {
       );
     }
 
-    if (role !== "Admin") {
+    if (!isAdminPortalRole(role)) {
       return NextResponse.redirect(
         new URL("/", request.url)
+      );
+    }
+
+    if (isPlantReviewerRole(role) && !isPlantReviewerAllowedPath(pathname)) {
+      return NextResponse.redirect(
+        new URL("/admin/plant-matches", request.url)
       );
     }
 
@@ -40,15 +64,18 @@ export function proxy(request: NextRequest) {
   }
 
   /**
-   * Admin should NEVER access ecommerce pages
+   * Admin / Plant Reviewer should NEVER access ecommerce pages
    */
   if (
-    role === "Admin" &&
+    isAdminPortalRole(role) &&
     !isAdminRoute &&
     !isAuthRoute
   ) {
     return NextResponse.redirect(
-      new URL("/admin", request.url)
+      new URL(
+        isAdminRole(role) ? "/admin" : "/admin/plant-matches",
+        request.url
+      )
     );
   }
 
@@ -56,9 +83,15 @@ export function proxy(request: NextRequest) {
    * Logged-in users shouldn't access login/register pages
    */
   if (role && isAuthRoute) {
-    if (role === "Admin") {
+    if (isAdminRole(role)) {
       return NextResponse.redirect(
         new URL("/admin", request.url)
+      );
+    }
+
+    if (isPlantReviewerRole(role)) {
+      return NextResponse.redirect(
+        new URL("/admin/plant-matches", request.url)
       );
     }
 

@@ -53,8 +53,39 @@ const baseQueryWithReAuth: BaseQueryFn<
   }
 
   const errorData: any = result.error.data;
+  const requestUrl = typeof args === "string" ? args : args.url;
 
   if (!errorData?.error?.code) {
+    if (
+      result.error.status === 401 &&
+      typeof requestUrl === "string" &&
+      requestUrl.startsWith("admin/")
+    ) {
+      const refreshResult = await baseQuery(
+        {
+          url: "auth/refresh-access",
+          method: "POST",
+        },
+        api,
+        extraOptions
+      );
+
+      const refreshData = refreshResult.data as
+        | { data?: { accessToken?: string } }
+        | undefined;
+      if (refreshData?.data?.accessToken) {
+        api.dispatch(updateAccessToken(refreshData.data.accessToken));
+        return await baseQuery(args, api, extraOptions);
+      }
+
+      api.dispatch(clearAuth());
+      if (typeof window !== "undefined") {
+        removeRoleCookie();
+        window.location.href = "/login";
+      }
+      return refreshResult;
+    }
+
     return result;
   }
 

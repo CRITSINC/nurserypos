@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-table";
 import { Eye, RefreshCw, X } from "lucide-react";
 import { useGetChatbotHandoffsQuery } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import type { AdminHandoffItem } from "@/types/chatbot.types";
 import DataTable from "@/components/admin/shared/table/DataTable";
 import TableSkeleton from "@/components/admin/shared/table/TableSkeleton";
@@ -61,11 +62,12 @@ export default function ChatbotHandoffsTab() {
   const [selectedHandoff, setSelectedHandoff] =
     useState<AdminHandoffItem | null>(null);
 
-  const { data, isLoading, isError, refetch } = useGetChatbotHandoffsQuery({
-    page,
-    pageSize,
-    status: statusFilter !== "all" ? statusFilter : undefined,
-  });
+  const { data, isLoading, isError, error, refetch } =
+    useGetChatbotHandoffsQuery({
+      page,
+      pageSize,
+      status: statusFilter !== "all" ? statusFilter : undefined,
+    });
 
   const items = data?.data?.items ?? [];
   const total = data?.data?.total ?? 0;
@@ -190,7 +192,10 @@ export default function ChatbotHandoffsTab() {
         />
       ) : isError ? (
         <TableError
-          errorMessage="Unable to load customer handoffs."
+          errorMessage={extractAdminErrorMessage(
+            error,
+            "Unable to load customer handoffs."
+          )}
           refetch={refetch}
         />
       ) : (

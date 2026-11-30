@@ -12,6 +12,7 @@ import {
   useBulkApprovePlantMatchesMutation,
   useListPlantMatchesQuery,
 } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import type {
   MatchBand,
   PlantMatchStatus,
@@ -62,7 +63,7 @@ export default function PlantMatchesTable() {
   const [bulkNote, setBulkNote] = useState("");
   const [inspectProductId, setInspectProductId] = useState<number | null>(null);
 
-  const { data, isLoading, isError, refetch } = useListPlantMatchesQuery({
+  const { data, isLoading, isError, error, refetch } = useListPlantMatchesQuery({
     page,
     pageSize,
     status,
@@ -112,16 +113,9 @@ export default function PlantMatchesTable() {
       setSelectedIds([]);
       setBulkNote("");
     } catch (err: unknown) {
-      const e = err as {
-        data?: { error?: string | { message?: string }; message?: string };
-      };
-      const msg =
-        (typeof e?.data?.error === "string"
-          ? e.data.error
-          : e?.data?.error?.message) ||
-        e?.data?.message ||
-        "Bulk approval failed.";
-      toasterError(msg);
+      toasterError(
+        extractAdminErrorMessage(err, "Bulk approval failed.")
+      );
     }
   };
 
@@ -265,7 +259,10 @@ export default function PlantMatchesTable() {
   if (isError) {
     return (
       <TableError
-        errorMessage="Unable to load plant match queue."
+        errorMessage={extractAdminErrorMessage(
+          error,
+          "Unable to load plant match queue."
+        )}
         refetch={refetch}
       />
     );

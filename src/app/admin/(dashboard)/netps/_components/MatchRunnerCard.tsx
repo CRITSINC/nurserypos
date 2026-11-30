@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2, Play } from "lucide-react";
 import { useTriggerNetpsMatchRunMutation } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import type { NetpsMatchRunResult } from "@/types/chatbot.types";
 import {
   Card,
@@ -43,16 +44,9 @@ export default function MatchRunnerCard() {
         setLastResult(res.data);
       }
     } catch (err: unknown) {
-      const e = err as {
-        data?: { error?: string | { message?: string }; message?: string };
-      };
-      const msg =
-        (typeof e?.data?.error === "string"
-          ? e.data.error
-          : e?.data?.error?.message) ||
-        e?.data?.message ||
-        "Unable to trigger match run.";
-      toasterError(msg);
+      toasterError(
+        extractAdminErrorMessage(err, "Unable to trigger match run.")
+      );
     }
   };
 

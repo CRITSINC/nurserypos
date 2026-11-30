@@ -1,5 +1,6 @@
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { User } from "@/types/auth.types";
+import { isAdminRole, isPlantReviewerRole } from "@/constants/roles";
 
 export const redirectUser = (
   router: AppRouterInstance,
@@ -7,12 +8,15 @@ export const redirectUser = (
 ) => {
   const role = user.roles?.role;
 
-  switch (role) {
-    case "Admin":
-      router.replace("/admin");
-      break;
-
-    default:
-      router.replace("/");
+  if (isAdminRole(role)) {
+    router.replace("/admin");
+    return;
   }
+
+  if (isPlantReviewerRole(role)) {
+    router.replace("/admin/plant-matches");
+    return;
+  }
+
+  router.replace("/");
 };

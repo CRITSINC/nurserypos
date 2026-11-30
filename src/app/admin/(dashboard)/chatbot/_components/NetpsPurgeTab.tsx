@@ -6,6 +6,7 @@ import {
   useGetNetpsPurgeStatusQuery,
   usePurgeNetpsDataMutation,
 } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import {
   Card,
   CardContent,
@@ -81,16 +82,9 @@ export default function NetpsPurgeTab() {
       setReason("");
       void refetchStatus();
     } catch (err: unknown) {
-      const e = err as {
-        data?: { error?: string | { message?: string }; message?: string };
-      };
-      const msg =
-        (typeof e?.data?.error === "string"
-          ? e.data.error
-          : e?.data?.error?.message) ||
-        e?.data?.message ||
-        "Failed to execute NetPS purge.";
-      toasterError(msg);
+      toasterError(
+        extractAdminErrorMessage(err, "Failed to execute NetPS purge.")
+      );
     }
   };
 
@@ -121,7 +115,12 @@ export default function NetpsPurgeTab() {
             </p>
           ) : statusError && !isNotFound ? (
             <div className="flex items-center justify-between text-sm text-destructive">
-              <span>Unable to load purge status.</span>
+              <span>
+                {extractAdminErrorMessage(
+                  statusErrObj,
+                  "Unable to load purge status."
+                )}
+              </span>
               <Button
                 variant="outline"
                 size="sm"

@@ -1,6 +1,7 @@
 import { getApiV1BaseUrl } from "./chatbotApi";
 import type {
   AdminChatbotConfig,
+  AdminChatbotConfigEditableFields,
   AdminHandoffItem,
   ChatbotMetrics,
   CoverageReport,
@@ -15,7 +16,75 @@ import type {
   PlantMatchStatus,
   PlantProductMatchItem,
   PurgeStatusResponse,
+  UpdateAdminChatbotConfigRequest,
 } from "@/types/chatbot.types";
+
+const EDITABLE_CHATBOT_CONFIG_KEYS: Array<
+  keyof AdminChatbotConfigEditableFields
+> = [
+  "enabled",
+  "netps_data_enabled",
+  "default_zone",
+  "recommendations_per_answer",
+  "native_min",
+  "native_target",
+  "layout_max_plants",
+  "vision_confidence_threshold",
+  "escalation_email",
+  "retention_days",
+  "plant_category_ids",
+  "daily_cost_budget_cents",
+];
+
+/**
+ * Filters a config update payload to only the fields accepted by
+ * PUT /api/v1/admin/chatbot/config, omitting read-only/internal fields
+ * such as id, purge_generation, updated_by, createdAt, and updatedAt.
+ */
+export function pickEditableChatbotConfigFields(
+  updates: UpdateAdminChatbotConfigRequest | Partial<AdminChatbotConfig>
+): UpdateAdminChatbotConfigRequest {
+  const sanitized: UpdateAdminChatbotConfigRequest = {};
+  for (const key of EDITABLE_CHATBOT_CONFIG_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(updates, key)) {
+      const value = updates[key];
+      if (value !== undefined) {
+        (sanitized as Record<string, unknown>)[key] = value;
+      }
+    }
+  }
+  return sanitized;
+}
+
+/**
+ * Extracts a human-readable error message from admin API error payloads,
+ * supporting both `{ error: "<string>" }` and `{ error: { message: "<string>" } }`.
+ */
+export function extractAdminErrorMessage(
+  err: unknown,
+  fallback: string
+): string {
+  if (err instanceof Error && err.message && !(err as { data?: unknown }).data) {
+    return err.message;
+  }
+  const e = err as {
+    status?: number;
+    message?: string;
+    data?: { error?: string | { message?: string }; message?: string };
+  };
+  const payloadMsg =
+    (typeof e?.data?.error === "string"
+      ? e.data.error
+      : e?.data?.error?.message) || e?.data?.message;
+  if (payloadMsg) return payloadMsg;
+  if (e?.status === 401) {
+    return "Your admin session has expired. Please log in again.";
+  }
+  if (e?.status === 403) {
+    return "You do not have permission (admin or plant_reviewer role required).";
+  }
+  return e?.message || fallback;
+}
 
 const ADMIN_API_BASE = `${getApiV1BaseUrl()}/admin`;
 
@@ -264,11 +333,11 @@ export const chatbotAdminApi = {
     return adminFetch<AdminChatbotConfig>("/chatbot/config", jwt);
   },
 
-  updateConfig(jwt: string, updates: Partial<AdminChatbotConfig>) {
+  updateConfig(jwt: string, updates: UpdateAdminChatbotConfigRequest) {
     return adminFetch<AdminChatbotConfig>("/chatbot/config", jwt, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updates),
+      body: JSON.stringify(pickEditableChatbotConfigFields(updates)),
     });
   },
 

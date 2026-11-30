@@ -6,6 +6,7 @@ import {
   useGetChatbotConfigQuery,
   useUpdateChatbotConfigMutation,
 } from "@/redux/services/chatbotAdmin";
+import { extractAdminErrorMessage } from "@/lib/chatbotAdminApi";
 import type { AdminChatbotConfig } from "@/types/chatbot.types";
 import {
   Card,
@@ -20,19 +21,6 @@ import { Label } from "@/components/admin/ui/label";
 import { Switch } from "@/components/admin/ui/switch";
 import { Skeleton } from "@/components/admin/ui/skeleton";
 import { toasterError, toasterSuccess } from "@/components/core/Toaster";
-
-function extractErrorMsg(err: unknown, fallback: string): string {
-  const e = err as {
-    data?: { error?: string | { message?: string }; message?: string };
-  };
-  return (
-    (typeof e?.data?.error === "string"
-      ? e.data.error
-      : e?.data?.error?.message) ||
-    e?.data?.message ||
-    fallback
-  );
-}
 
 function parseNum(value: string, fallback: number): number {
   const trimmed = value.trim();
@@ -105,6 +93,13 @@ function ChatbotConfigForm({ config }: { config: AdminChatbotConfig }) {
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isFinite(n) && n > 0);
 
+    const trimmedBudget = dailyCostBudgetCents.trim();
+    const parsedBudget = trimmedBudget ? Number(trimmedBudget) : null;
+    if (trimmedBudget && !Number.isFinite(parsedBudget)) {
+      toasterError("Daily cost budget must be a valid number.");
+      return;
+    }
+
     try {
       const response = await updateConfig({
         enabled,
@@ -128,9 +123,7 @@ function ChatbotConfigForm({ config }: { config: AdminChatbotConfig }) {
         retention_days: parseNum(retentionDays, config.retention_days),
         plant_category_ids:
           parsedCategoryIds.length > 0 ? parsedCategoryIds : null,
-        daily_cost_budget_cents: dailyCostBudgetCents.trim()
-          ? Number(dailyCostBudgetCents)
-          : null,
+        daily_cost_budget_cents: parsedBudget,
       }).unwrap();
 
       toasterSuccess(
@@ -138,7 +131,7 @@ function ChatbotConfigForm({ config }: { config: AdminChatbotConfig }) {
       );
     } catch (err) {
       toasterError(
-        extractErrorMsg(err, "Unable to update chatbot configuration.")
+        extractAdminErrorMessage(err, "Unable to update chatbot configuration.")
       );
     }
   };
@@ -278,6 +271,9 @@ function ChatbotConfigForm({ config }: { config: AdminChatbotConfig }) {
               value={dailyCostBudgetCents}
               onChange={(e) => setDailyCostBudgetCents(e.target.value)}
             />
+            <p className="text-xs text-muted-foreground">
+              Acts only as a tighter cap (cannot exceed server env budget).
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -317,7 +313,8 @@ function ChatbotConfigForm({ config }: { config: AdminChatbotConfig }) {
 }
 
 export default function ChatbotConfigTab() {
-  const { data, isLoading, isError, refetch } = useGetChatbotConfigQuery();
+  const { data, isLoading, isError, error, refetch } =
+    useGetChatbotConfigQuery();
   const config = data?.data;
 
   if (isLoading) {
@@ -336,7 +333,12 @@ export default function ChatbotConfigTab() {
     return (
       <Card>
         <CardContent className="flex items-center justify-between p-6 text-sm text-destructive">
-          <span>Unable to load chatbot configuration.</span>
+          <span>
+            {extractAdminErrorMessage(
+              error,
+              "Unable to load chatbot configuration."
+            )}
+          </span>
           <Button variant="outline" size="sm" onClick={() => refetch()}>
             Retry
           </Button>
