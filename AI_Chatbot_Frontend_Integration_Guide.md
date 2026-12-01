@@ -1721,3 +1721,76 @@ When comparing `AI_Chatbot_Backend_Execution_Plan (1).md` against the actual mou
 3. **Upload File Size Limit:** Plan §8.2 mentions 100 MB, whereas `src/controllers/admin/netps.ts` (per Errata E5) allows up to **500 MB**.
 4. **Handoff Response Shape:** `POST /api/v1/chatbot/sessions/:id/handoff` returns `{ status: "queued", email }` (without `handoffId` or `message`).
 
+
+
+---
+
+## 17. Session Lifecycle, Expiration & Recovery
+
+### 17.1 Environment Variables
+- `CHATBOT_SESSION_INACTIVITY_MINUTES=120` (default `120` minutes; sliding window extended on each successful message or photo turn, capped by `absoluteExpiresAt`)
+- `CHATBOT_SESSION_ABSOLUTE_TTL_HOURS=24` (default `24` hours; hard maximum lifetime per session)
+- `CHATBOT_SESSION_MESSAGE_CAP=60` (default `60` turns per session)
+
+### 17.2 `session` Metadata Shape
+`POST /sessions`, `GET /sessions/:id`, `POST /sessions/:id/messages`, and `POST /sessions/:id/photo` include a `session` object:
+
+```ts
+export interface ChatbotSessionMetadata {
+  sessionId: string;
+  status: 'active' | 'closed';
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+  absoluteExpiresAt: string;
+  messageCount: number;
+  messageCap: number;
+  remainingMessages: number;
+}
+```
+
+### 17.3 Standardized Error Codes
+Error responses preserve `error` and include `code` + `message`:
+
+| HTTP | `code` | Meaning & Recommended Frontend Action |
+|---|---|---|
+| `401` | `SESSION_EXPIRED` | Inactivity or 24h cap reached. Keep prior messages visible as read-only history, call `POST /sessions` once, and pre-fill any unsent draft. |
+| `401` | `INVALID_SESSION_TOKEN` | Missing/invalid `X-Chatbot-Token`. Clear `localStorage` credentials and prompt/start a fresh session without blind-looping. |
+| `404` | `SESSION_NOT_FOUND` | Session UUID does not exist. Clear `localStorage` and create a fresh session. |
+| `409` | `SESSION_CLOSED` | Session was closed. Clear `localStorage` and create a fresh session. |
+| `429` | `MESSAGE_LIMIT_REACHED` | 60-turn cap reached (`remainingMessages === 0`). Keep transcript read-only and show a **"Start New Conversation"** button. |
+
+### 17.4 Reference Error Parser & Timer/Recovery Flow (`lib/chatbotApi.ts`)
+
+```ts
+export class ChatbotApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string | undefined,
+    message: string
+  ) {
+    super(message);
+    this.name = 'ChatbotApiError';
+  }
+}
+
+export async function parseChatbotResponse<T>(res: Response): Promise<T> {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ChatbotApiError(
+      res.status,
+      data?.code,
+      data?.message || data?.error || `Request failed (${res.status})`
+    );
+  }
+  return data as T;
+}
+```
+
+- **Proactive Timer & Tab Visibility:** Whenever `session.expiresAt` is received, update `localStorage` and schedule:
+  - **5 minutes remaining:** soft banner (*"Your conversation will expire in 5 minutes due to inactivity."*)
+  - **1 minute remaining:** urgent banner (*"Your conversation will expire in under 1 minute."*)
+  - **0 minutes remaining:** mark session expired and switch CTA to **"Start New Consultation"** (only if the user has already sent at least one message; see Empty Session rule below).
+  - Attach a `document.visibilitychange` listener (`document.visibilityState === 'visible'`) to recompute `new Date(expiresAt).getTime() - Date.now()` immediately when returning to a background tab.
+- **Empty Session (`messageCount === 0`) Silent Renewal:** If a newly created session expires before the user sends their first message (`session.messageCount === 0` / no user messages yet), do **not** show an expiration banner or disable the input. When the user submits their first message (or if `POST /messages` / `GET /sessions/:id` returns `401 SESSION_EXPIRED` while `messageCount === 0`), silently call `POST /sessions` to obtain a fresh `sessionId` + `sessionToken` and immediately send their message on the new session.
+- **Turn Limit Warning:** When `session.remainingMessages <= 5`, show a non-intrusive counter banner (*"5 messages remaining in this consultation"*).

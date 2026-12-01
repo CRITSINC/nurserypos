@@ -44,6 +44,9 @@ export default function DedicatedPlantAssistant() {
     messages,
     photoCount,
     turnLimitReached,
+    remainingMessages,
+    expiryWarningLevel,
+    sessionExpired,
     errorMessage,
     clearError,
     inputValue,
@@ -189,7 +192,7 @@ export default function DedicatedPlantAssistant() {
                         key={item.id}
                         type="button"
                         className={styles.dedicatedQuestionPill}
-                        disabled={isTyping || turnLimitReached}
+                        disabled={isTyping || turnLimitReached || sessionExpired}
                         onClick={() => void sendMessage(item.prompt)}
                       >
                         <PopularQuestionIcon iconKey={item.iconKey} size={20} />
@@ -303,7 +306,11 @@ export default function DedicatedPlantAssistant() {
                                         key={chip}
                                         type="button"
                                         className={styles.followUpChip}
-                                        disabled={isTyping || turnLimitReached}
+                                        disabled={
+                                          isTyping ||
+                                          turnLimitReached ||
+                                          sessionExpired
+                                        }
                                         onClick={() => void sendMessage(chip)}
                                       >
                                         {chip}
@@ -348,7 +355,51 @@ export default function DedicatedPlantAssistant() {
                   </div>
                 )}
 
-                {turnLimitReached && (
+                {remainingMessages !== null &&
+                  remainingMessages > 0 &&
+                  remainingMessages <= 5 &&
+                  !sessionExpired &&
+                  !turnLimitReached && (
+                    <div className={styles.expirySoftBanner} role="status">
+                      <span>
+                        {remainingMessages} message
+                        {remainingMessages === 1 ? "" : "s"} remaining in this
+                        consultation.
+                      </span>
+                    </div>
+                  )}
+
+                {expiryWarningLevel === "five_min" && (
+                  <div className={styles.expirySoftBanner} role="status">
+                    <span>
+                      Your conversation will expire in 5 minutes due to
+                      inactivity.
+                    </span>
+                  </div>
+                )}
+
+                {expiryWarningLevel === "one_min" && (
+                  <div className={styles.expiryUrgentBanner} role="status">
+                    <span>
+                      Your conversation will expire in under 1 minute.
+                    </span>
+                  </div>
+                )}
+
+                {sessionExpired && (
+                  <div className={styles.turnLimitBanner} role="status">
+                    <span>This consultation has expired.</span>
+                    <button
+                      type="button"
+                      className={styles.plantActionPrimary}
+                      onClick={() => void resetChat()}
+                    >
+                      Start New Consultation
+                    </button>
+                  </div>
+                )}
+
+                {turnLimitReached && !sessionExpired && (
                   <div className={styles.turnLimitBanner}>
                     <span>
                       This conversation reached the 60-message limit.
@@ -389,6 +440,7 @@ export default function DedicatedPlantAssistant() {
                     disabled={
                       isTyping ||
                       turnLimitReached ||
+                      sessionExpired ||
                       photoCount >= MAX_SESSION_PHOTOS
                     }
                     onClick={() => fileInputRef.current?.click()}
@@ -407,14 +459,19 @@ export default function DedicatedPlantAssistant() {
                     placeholder="Type your question here..."
                     value={inputValue}
                     maxLength={MAX_CHAT_MESSAGE_LENGTH}
-                    disabled={isTyping || turnLimitReached}
+                    disabled={isTyping || turnLimitReached || sessionExpired}
                     onChange={(e) => setInputValue(e.target.value)}
                     aria-label="Type your gardening question here"
                   />
                   <button
                     type="submit"
                     className={styles.dedicatedSendBtn}
-                    disabled={!inputValue.trim() || isTyping || turnLimitReached}
+                    disabled={
+                      !inputValue.trim() ||
+                      isTyping ||
+                      turnLimitReached ||
+                      sessionExpired
+                    }
                     aria-label="Submit question"
                   >
                     <SendChevronIcon size={21} />

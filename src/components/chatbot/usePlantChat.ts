@@ -11,6 +11,7 @@ import {
 import type {
   CartPayload,
   ChatAttribution,
+  ChatbotSessionMetadata,
   ChatReply,
   HandoffPayload,
   HandoffRequest,
@@ -47,6 +48,11 @@ export interface UiChatMessage {
   isRedacted?: boolean;
 }
 
+export type ExpiryWarningLevel = "none" | "five_min" | "one_min" | "expired";
+
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
+const ONE_MINUTE_MS = 60 * 1000;
+
 interface ChatStoreState {
   statusChecked: boolean;
   available: boolean;
@@ -59,6 +65,10 @@ interface ChatStoreState {
   messages: UiChatMessage[];
   photoCount: number;
   turnLimitReached: boolean;
+  remainingMessages: number | null;
+  expiresAt: string | null;
+  expiryWarningLevel: ExpiryWarningLevel;
+  sessionExpired: boolean;
   errorMessage: string | null;
 }
 
@@ -74,12 +84,17 @@ let storeState: ChatStoreState = {
   messages: [],
   photoCount: 0,
   turnLimitReached: false,
+  remainingMessages: null,
+  expiresAt: null,
+  expiryWarningLevel: "none",
+  sessionExpired: false,
   errorMessage: null,
 };
 
 const storeListeners = new Set<() => void>();
 let statusCheckPromise: Promise<boolean> | null = null;
 let sessionInitPromise: Promise<StoredChatbotSession | null> | null = null;
+let expiryTimerId: ReturnType<typeof setTimeout> | null = null;
 
 function setStoreState(
   updater: Partial<ChatStoreState> | ((prev: ChatStoreState) => ChatStoreState)
@@ -231,8 +246,154 @@ function mapReplyToBotMessage(reply: ChatReply): UiChatMessage {
   };
 }
 
+function computeExpiryWarningLevel(
+  expiresAt: string | null
+): ExpiryWarningLevel {
+  if (!expiresAt) return "none";
+  const remainingMs = new Date(expiresAt).getTime() - Date.now();
+  if (Number.isNaN(remainingMs)) return "none";
+  if (remainingMs <= 0) return "expired";
+  if (remainingMs <= ONE_MINUTE_MS) return "one_min";
+  if (remainingMs <= FIVE_MINUTES_MS) return "five_min";
+  return "none";
+}
+
+function clearExpiryTimer() {
+  if (expiryTimerId !== null) {
+    clearTimeout(expiryTimerId);
+    expiryTimerId = null;
+  }
+}
+
+function syncExpiryStateFromTimestamp(expiresAt: string | null) {
+  clearExpiryTimer();
+  const hasMessages = storeState.messages.length > 0;
+  const rawLevel = computeExpiryWarningLevel(expiresAt);
+
+  // Empty Session (messageCount === 0) Silent Renewal:
+  // Do not show expiration banners or disable input before the first message.
+  if (!hasMessages) {
+    if (rawLevel === "expired") {
+      clearStoredSession();
+      setStoreState({
+        expiresAt: null,
+        expiryWarningLevel: "none",
+        sessionExpired: false,
+        sessionReady: false,
+      });
+      return;
+    }
+
+    if (
+      storeState.expiresAt !== expiresAt ||
+      storeState.expiryWarningLevel !== "none" ||
+      storeState.sessionExpired
+    ) {
+      setStoreState({
+        expiresAt,
+        expiryWarningLevel: "none",
+        sessionExpired: false,
+      });
+    }
+
+    if (expiresAt && typeof window !== "undefined") {
+      const remainingMs = new Date(expiresAt).getTime() - Date.now();
+      if (remainingMs > 0) {
+        expiryTimerId = setTimeout(() => {
+          syncExpiryStateFromTimestamp(storeState.expiresAt);
+        }, Math.max(250, remainingMs + 50));
+      }
+    }
+    return;
+  }
+
+  const level = rawLevel;
+  const expired = level === "expired";
+
+  if (
+    storeState.expiresAt !== expiresAt ||
+    storeState.expiryWarningLevel !== level ||
+    storeState.sessionExpired !== expired
+  ) {
+    setStoreState({
+      expiresAt,
+      expiryWarningLevel: level,
+      sessionExpired: expired,
+      ...(expired ? { sessionReady: false } : {}),
+    });
+  }
+
+  if (!expiresAt || expired || typeof window === "undefined") return;
+
+  const remainingMs = new Date(expiresAt).getTime() - Date.now();
+  let nextDelayMs: number | null = null;
+  if (remainingMs > FIVE_MINUTES_MS) {
+    nextDelayMs = remainingMs - FIVE_MINUTES_MS;
+  } else if (remainingMs > ONE_MINUTE_MS) {
+    nextDelayMs = remainingMs - ONE_MINUTE_MS;
+  } else if (remainingMs > 0) {
+    nextDelayMs = remainingMs;
+  }
+
+  if (nextDelayMs !== null) {
+    expiryTimerId = setTimeout(() => {
+      syncExpiryStateFromTimestamp(storeState.expiresAt);
+    }, Math.max(250, nextDelayMs + 50));
+  }
+}
+
+function isRecoverableSessionError(err: unknown): boolean {
+  if (!(err instanceof ChatbotApiError)) return false;
+  if (
+    err.code === "SESSION_EXPIRED" ||
+    err.code === "INVALID_SESSION_TOKEN" ||
+    err.code === "SESSION_NOT_FOUND" ||
+    err.code === "SESSION_CLOSED"
+  ) {
+    return true;
+  }
+  return err.status === 401 || err.status === 404;
+}
+
+function isTurnLimitError(err: unknown): boolean {
+  if (!(err instanceof ChatbotApiError)) return false;
+  if (err.code === "MESSAGE_LIMIT_REACHED") return true;
+  return (
+    (err.status === 400 || err.status === 429) &&
+    /60|cap|limit|turn|message limit/i.test(err.message)
+  );
+}
+
+function applySessionMetadata(
+  session?: ChatbotSessionMetadata | null,
+  fallbackExpiresAt?: string
+) {
+  const nextExpiresAt = session?.expiresAt || fallbackExpiresAt || storeState.expiresAt;
+  if (session) {
+    const isClosed = session.status === "closed";
+    const isTurnCap = session.remainingMessages <= 0;
+    setStoreState({
+      remainingMessages: session.remainingMessages,
+      turnLimitReached: storeState.turnLimitReached || isTurnCap,
+      ...(isClosed
+        ? {
+            sessionExpired: true,
+            expiryWarningLevel: "expired" as ExpiryWarningLevel,
+            sessionReady: false,
+          }
+        : {}),
+    });
+  }
+  if (nextExpiresAt && session?.status !== "closed") {
+    syncExpiryStateFromTimestamp(nextExpiresAt);
+  }
+}
+
 function formatFriendlyError(err: unknown): string {
   if (err instanceof ChatbotApiError) {
+    if (err.code === "MESSAGE_LIMIT_REACHED") {
+      return "You have reached the 60-message limit for this consultation.";
+    }
     if (err.status === 429) {
       return "You're sending requests a bit too quickly. Please wait a moment and try again.";
     }
@@ -299,21 +460,26 @@ async function ensureSession(
               saved.sessionToken
             );
             const mapped = (history.messages || []).map(mapHistoryMessage);
+            const userTurnCount = mapped.filter(
+              (m) => m.sender === "user"
+            ).length;
             setStoreState({
               sessionReady: true,
               isLoadingSession: false,
+              sessionExpired: false,
+              expiryWarningLevel: "none",
               greeting: saved.greeting || DEFAULT_GREETING,
               sessionDisclaimer: saved.disclaimer || DEFAULT_DISCLAIMER,
               messages: mapped,
               turnLimitReached:
-                mapped.filter((m) => m.sender === "user").length >= 60,
+                history.session?.remainingMessages !== undefined
+                  ? history.session.remainingMessages <= 0
+                  : userTurnCount >= 60,
             });
+            applySessionMetadata(history.session, saved.expiresAt);
             return saved;
           } catch (err) {
-            if (
-              err instanceof ChatbotApiError &&
-              (err.status === 401 || err.status === 404)
-            ) {
+            if (isRecoverableSessionError(err)) {
               clearStoredSession();
             } else {
               setStoreState({
@@ -324,28 +490,38 @@ async function ensureSession(
             }
           }
         } else {
-          setStoreState({ sessionReady: true, isLoadingSession: false });
+          setStoreState({
+            sessionReady: true,
+            isLoadingSession: false,
+            sessionExpired: false,
+          });
+          syncExpiryStateFromTimestamp(saved.expiresAt);
           return saved;
         }
       }
 
       const created = await chatbotApi.createSession();
+      const effectiveExpiresAt = created.session?.expiresAt || created.expiresAt;
       const stored: StoredChatbotSession = {
         sessionId: created.sessionId,
         sessionToken: created.sessionToken,
-        expiresAt: created.expiresAt,
+        expiresAt: effectiveExpiresAt,
         greeting: created.greeting,
         disclaimer: created.disclaimer,
       };
       setStoreState({
         sessionReady: true,
         isLoadingSession: false,
+        sessionExpired: false,
+        expiryWarningLevel: "none",
         greeting: created.greeting || DEFAULT_GREETING,
         sessionDisclaimer: created.disclaimer || DEFAULT_DISCLAIMER,
         messages: [],
         photoCount: 0,
         turnLimitReached: false,
+        remainingMessages: created.session?.remainingMessages ?? null,
       });
+      applySessionMetadata(created.session, effectiveExpiresAt);
       return stored;
     } catch (err) {
       setStoreState({
@@ -376,11 +552,25 @@ export function usePlantChat(options?: { active?: boolean }) {
         isAvailable &&
         active &&
         !storeState.sessionReady &&
+        !storeState.sessionExpired &&
         !sessionInitPromise
       ) {
         void ensureSession(true);
       }
     });
+  }, [active]);
+
+  useEffect(() => {
+    if (!active || typeof document === "undefined") return;
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible" && storeState.expiresAt) {
+        syncExpiryStateFromTimestamp(storeState.expiresAt);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [active]);
 
   const sendMessage = useCallback(async (rawText: string) => {
@@ -395,11 +585,13 @@ export function usePlantChat(options?: { active?: boolean }) {
     if (
       storeState.isTyping ||
       storeState.isUploadingPhoto ||
-      storeState.turnLimitReached
+      storeState.turnLimitReached ||
+      storeState.sessionExpired
     ) {
       return;
     }
 
+    const hadPriorMessages = storeState.messages.length > 0;
     const session = await ensureSession(false);
     if (!session) return;
 
@@ -433,7 +625,47 @@ export function usePlantChat(options?: { active?: boolean }) {
           idempotencyKey
         );
       } catch (err) {
-        if (err instanceof ChatbotApiError && err.status === 401) {
+        if (
+          err instanceof ChatbotApiError &&
+          err.code === "SESSION_EXPIRED" &&
+          hadPriorMessages
+        ) {
+          // Keep prior messages visible as read-only history, create a fresh session once, and restore unsent draft.
+          clearStoredSession();
+          clearExpiryTimer();
+          setInputValue(trimmed);
+          try {
+            const created = await chatbotApi.createSession();
+            const effectiveExpiresAt =
+              created.session?.expiresAt || created.expiresAt;
+            setStoreState((prev) => ({
+              ...prev,
+              isTyping: false,
+              sessionReady: true,
+              sessionExpired: false,
+              expiryWarningLevel: "none",
+              remainingMessages: created.session?.remainingMessages ?? null,
+              messages: prev.messages.filter((m) => m.id !== userMessage.id),
+              errorMessage:
+                "Your previous session expired. A new session is ready — your draft is preserved below.",
+            }));
+            applySessionMetadata(created.session, effectiveExpiresAt);
+          } catch {
+            setStoreState((prev) => ({
+              ...prev,
+              isTyping: false,
+              sessionReady: false,
+              sessionExpired: true,
+              expiryWarningLevel: "expired",
+              messages: prev.messages.filter((m) => m.id !== userMessage.id),
+            }));
+          }
+          return;
+        }
+
+        if (isRecoverableSessionError(err)) {
+          // Includes empty-session (messageCount === 0) SESSION_EXPIRED:
+          // silently renew and immediately send the first message on the new session.
           clearStoredSession();
           setStoreState({ sessionReady: false });
           const fresh = await ensureSession(false);
@@ -455,23 +687,32 @@ export function usePlantChat(options?: { active?: boolean }) {
         isTyping: false,
         messages: [...prev.messages, botMessage],
       }));
+      applySessionMetadata(reply.session);
     } catch (err) {
       const msg = formatFriendlyError(err);
-      const isTurnCap =
-        err instanceof ChatbotApiError &&
-        err.status === 400 &&
-        /60|cap|limit|turn/i.test(err.message);
+      const isTurnCap = isTurnLimitError(err);
       setStoreState((prev) => ({
         ...prev,
         isTyping: false,
+        messages: isTurnCap
+          ? prev.messages.filter((m) => m.id !== userMessage.id)
+          : prev.messages,
         turnLimitReached: prev.turnLimitReached || isTurnCap,
+        remainingMessages: isTurnCap ? 0 : prev.remainingMessages,
         errorMessage: msg,
       }));
     }
   }, []);
 
   const uploadPhoto = useCallback(async (file: File) => {
-    if (storeState.isTyping || storeState.isUploadingPhoto) return;
+    if (
+      storeState.isTyping ||
+      storeState.isUploadingPhoto ||
+      storeState.turnLimitReached ||
+      storeState.sessionExpired
+    ) {
+      return;
+    }
 
     if (!ACCEPTED_PHOTO_TYPES.includes(file.type)) {
       setStoreState({
@@ -494,6 +735,7 @@ export function usePlantChat(options?: { active?: boolean }) {
       return;
     }
 
+    const hadPriorMessages = storeState.messages.length > 0;
     const session = await ensureSession(false);
     if (!session) return;
 
@@ -524,7 +766,43 @@ export function usePlantChat(options?: { active?: boolean }) {
           file
         );
       } catch (err) {
-        if (err instanceof ChatbotApiError && err.status === 401) {
+        if (
+          err instanceof ChatbotApiError &&
+          err.code === "SESSION_EXPIRED" &&
+          hadPriorMessages
+        ) {
+          clearStoredSession();
+          clearExpiryTimer();
+          try {
+            const created = await chatbotApi.createSession();
+            const effectiveExpiresAt =
+              created.session?.expiresAt || created.expiresAt;
+            setStoreState((prev) => ({
+              ...prev,
+              isUploadingPhoto: false,
+              sessionReady: true,
+              sessionExpired: false,
+              expiryWarningLevel: "none",
+              remainingMessages: created.session?.remainingMessages ?? null,
+              messages: prev.messages.filter((m) => m.id !== userMessage.id),
+              errorMessage:
+                "Your previous session expired. A new session is ready — please re-upload your photo.",
+            }));
+            applySessionMetadata(created.session, effectiveExpiresAt);
+          } catch {
+            setStoreState((prev) => ({
+              ...prev,
+              isUploadingPhoto: false,
+              sessionReady: false,
+              sessionExpired: true,
+              expiryWarningLevel: "expired",
+              messages: prev.messages.filter((m) => m.id !== userMessage.id),
+            }));
+          }
+          return;
+        }
+
+        if (isRecoverableSessionError(err)) {
           clearStoredSession();
           setStoreState({ sessionReady: false });
           const fresh = await ensureSession(false);
@@ -546,14 +824,22 @@ export function usePlantChat(options?: { active?: boolean }) {
         photoCount: Math.min(MAX_SESSION_PHOTOS, prev.photoCount + 1),
         messages: [...prev.messages, botMessage],
       }));
+      applySessionMetadata(reply.session);
     } catch (err) {
       const hitLimit =
         err instanceof ChatbotApiError &&
         err.status === 429 &&
+        !isTurnLimitError(err) &&
         /photo|session|5/i.test(err.message);
+      const isTurnCap = isTurnLimitError(err);
       setStoreState((prev) => ({
         ...prev,
         isUploadingPhoto: false,
+        messages: isTurnCap
+          ? prev.messages.filter((m) => m.id !== userMessage.id)
+          : prev.messages,
+        turnLimitReached: prev.turnLimitReached || isTurnCap,
+        remainingMessages: isTurnCap ? 0 : prev.remainingMessages,
         photoCount: hitLimit ? MAX_SESSION_PHOTOS : prev.photoCount,
         errorMessage: formatFriendlyError(err),
       }));
@@ -576,7 +862,7 @@ export function usePlantChat(options?: { active?: boolean }) {
           payload
         );
       } catch (err) {
-        if (err instanceof ChatbotApiError && err.status === 401) {
+        if (isRecoverableSessionError(err)) {
           clearStoredSession();
           setStoreState({ sessionReady: false });
           const fresh = await ensureSession(false);
@@ -595,9 +881,14 @@ export function usePlantChat(options?: { active?: boolean }) {
 
   const resetChat = useCallback(async () => {
     clearStoredSession();
+    clearExpiryTimer();
     setInputValue("");
     setStoreState({
       sessionReady: false,
+      sessionExpired: false,
+      expiryWarningLevel: "none",
+      expiresAt: null,
+      remainingMessages: null,
       isTyping: false,
       isUploadingPhoto: false,
       messages: [],
@@ -621,6 +912,9 @@ export function usePlantChat(options?: { active?: boolean }) {
     messages: state.messages,
     photoCount: state.photoCount,
     turnLimitReached: state.turnLimitReached,
+    remainingMessages: state.remainingMessages,
+    expiryWarningLevel: state.expiryWarningLevel,
+    sessionExpired: state.sessionExpired,
     errorMessage: state.errorMessage,
     clearError,
     inputValue,

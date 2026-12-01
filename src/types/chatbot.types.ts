@@ -9,12 +9,25 @@ export interface ChatbotStatusResponse {
   available: boolean;
 }
 
+export interface ChatbotSessionMetadata {
+  sessionId: string;
+  status: "active" | "closed";
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+  absoluteExpiresAt: string;
+  messageCount: number;
+  messageCap: number;
+  remainingMessages: number;
+}
+
 export interface CreateSessionResponse {
   sessionId: string;
   sessionToken: string;
   expiresAt: string;
   greeting: string;
   disclaimer: string;
+  session?: ChatbotSessionMetadata;
 }
 
 export interface SessionHistoryMessage {
@@ -27,6 +40,7 @@ export interface SessionHistoryMessage {
 
 export interface GetSessionHistoryResponse {
   messages: SessionHistoryMessage[];
+  session?: ChatbotSessionMetadata;
 }
 
 export interface ProductCardVariant {
@@ -182,6 +196,7 @@ export interface ChatReply {
   };
   context: Partial<ChatbotContext>;
   suggestedReplies: string[];
+  session?: ChatbotSessionMetadata;
 }
 
 export interface HandoffRequest {

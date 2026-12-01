@@ -62,6 +62,9 @@ export default function FloatingPlantAssistant() {
     messages,
     photoCount,
     turnLimitReached,
+    remainingMessages,
+    expiryWarningLevel,
+    sessionExpired,
     errorMessage,
     clearError,
     inputValue,
@@ -383,7 +386,11 @@ export default function FloatingPlantAssistant() {
                                   key={chip}
                                   type="button"
                                   className={styles.followUpChip}
-                                  disabled={isTyping || turnLimitReached}
+                                  disabled={
+                                    isTyping ||
+                                    turnLimitReached ||
+                                    sessionExpired
+                                  }
                                   onClick={() => void sendMessage(chip)}
                                 >
                                   {chip}
@@ -424,7 +431,50 @@ export default function FloatingPlantAssistant() {
               </div>
             )}
 
-            {turnLimitReached && (
+            {remainingMessages !== null &&
+              remainingMessages > 0 &&
+              remainingMessages <= 5 &&
+              !sessionExpired &&
+              !turnLimitReached && (
+                <div className={styles.expirySoftBanner} role="status">
+                  <span>
+                    {remainingMessages} message
+                    {remainingMessages === 1 ? "" : "s"} remaining in this
+                    consultation.
+                  </span>
+                </div>
+              )}
+
+            {expiryWarningLevel === "five_min" && (
+              <div className={styles.expirySoftBanner} role="status">
+                <span>
+                  Your conversation will expire in 5 minutes due to inactivity.
+                </span>
+              </div>
+            )}
+
+            {expiryWarningLevel === "one_min" && (
+              <div className={styles.expiryUrgentBanner} role="status">
+                <span>
+                  Your conversation will expire in under 1 minute.
+                </span>
+              </div>
+            )}
+
+            {sessionExpired && (
+              <div className={styles.turnLimitBanner} role="status">
+                <span>This consultation has expired.</span>
+                <button
+                  type="button"
+                  className={styles.plantActionPrimary}
+                  onClick={handleResetChat}
+                >
+                  Start New Consultation
+                </button>
+              </div>
+            )}
+
+            {turnLimitReached && !sessionExpired && (
               <div className={styles.turnLimitBanner}>
                 <span>Conversation limit reached.</span>
                 <button
@@ -475,6 +525,7 @@ export default function FloatingPlantAssistant() {
                 disabled={
                   isTyping ||
                   turnLimitReached ||
+                  sessionExpired ||
                   photoCount >= MAX_SESSION_PHOTOS
                 }
                 onClick={() => fileInputRef.current?.click()}
@@ -493,14 +544,19 @@ export default function FloatingPlantAssistant() {
                 placeholder="Type a message..."
                 value={inputValue}
                 maxLength={MAX_CHAT_MESSAGE_LENGTH}
-                disabled={isTyping || turnLimitReached}
+                disabled={isTyping || turnLimitReached || sessionExpired}
                 onChange={(e) => setInputValue(e.target.value)}
                 aria-label="Type a message to the AI plant assistant"
               />
               <button
                 type="submit"
                 className={styles.sendCircleBtn}
-                disabled={!inputValue.trim() || isTyping || turnLimitReached}
+                disabled={
+                  !inputValue.trim() ||
+                  isTyping ||
+                  turnLimitReached ||
+                  sessionExpired
+                }
                 aria-label="Send message"
               >
                 <SendChevronIcon size={19} />

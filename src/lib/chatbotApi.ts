@@ -1,4 +1,5 @@
 import type {
+  ChatbotSessionMetadata,
   ChatbotStatusResponse,
   ChatReply,
   CreateSessionResponse,
@@ -32,11 +33,13 @@ export interface StoredChatbotSession {
 }
 
 export class ChatbotApiError extends Error {
-  status?: number;
-  constructor(message: string, status?: number) {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ChatbotApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -77,6 +80,20 @@ export function clearStoredSession(): void {
   }
 }
 
+export function syncStoredSessionExpiry(
+  session?: ChatbotSessionMetadata | null
+): void {
+  if (!session?.expiresAt) return;
+  const current = getStoredSession();
+  if (!current || current.sessionId !== session.sessionId) return;
+  if (current.expiresAt !== session.expiresAt) {
+    saveStoredSession({
+      ...current,
+      expiresAt: session.expiresAt,
+    });
+  }
+}
+
 async function parseResponse<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -86,7 +103,8 @@ async function parseResponse<T>(res: Response): Promise<T> {
         : data?.error?.message) ||
       data?.message ||
       `Request failed (${res.status})`;
-    throw new ChatbotApiError(message, res.status);
+    const code = typeof data?.code === "string" ? data.code : undefined;
+    throw new ChatbotApiError(message, res.status, code);
   }
   return data as T;
 }
@@ -107,7 +125,7 @@ export const chatbotApi = {
     saveStoredSession({
       sessionId: session.sessionId,
       sessionToken: session.sessionToken,
-      expiresAt: session.expiresAt,
+      expiresAt: session.session?.expiresAt || session.expiresAt,
       greeting: session.greeting,
       disclaimer: session.disclaimer,
     });
@@ -122,7 +140,9 @@ export const chatbotApi = {
       headers: { "X-Chatbot-Token": token },
       cache: "no-store",
     });
-    return parseResponse<GetSessionHistoryResponse>(res);
+    const history = await parseResponse<GetSessionHistoryResponse>(res);
+    syncStoredSessionExpiry(history.session);
+    return history;
   },
 
   async sendMessage(
@@ -144,7 +164,9 @@ export const chatbotApi = {
         body: JSON.stringify({ message }),
         signal: controller.signal,
       });
-      return parseResponse<ChatReply>(res);
+      const reply = await parseResponse<ChatReply>(res);
+      syncStoredSessionExpiry(reply.session);
+      return reply;
     } finally {
       clearTimeout(timer);
     }
@@ -167,7 +189,9 @@ export const chatbotApi = {
         body: formData,
         signal: controller.signal,
       });
-      return parseResponse<ChatReply>(res);
+      const reply = await parseResponse<ChatReply>(res);
+      syncStoredSessionExpiry(reply.session);
+      return reply;
     } finally {
       clearTimeout(timer);
     }
