@@ -27,12 +27,12 @@ function DetailRow({
   value: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[150px_1fr] items-center border-b py-2.5 last:border-0">
-      <span className="text-sm font-medium text-muted-foreground">
+    <div className="grid grid-cols-[150px_1fr] items-center border-b border-[#E2E6EA] py-2.5 last:border-0">
+      <span className="text-sm font-medium text-[#374151]">
         {label}
       </span>
 
-      <div className="text-sm font-medium break-words">
+      <div className="text-sm font-medium text-[#111827] break-words">
         {value !== null &&
         value !== undefined &&
         value !== ""
@@ -51,12 +51,12 @@ function StockRow({
   value: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 border-b py-2.5 last:border-0">
-      <span className="shrink-0 text-sm font-medium text-muted-foreground">
+    <div className="flex min-w-0 items-center justify-between gap-3 border-b border-[#E2E6EA] py-2.5 last:border-0">
+      <span className="shrink-0 text-sm font-medium text-[#374151]">
         {label}
       </span>
 
-      <div className="min-w-0 whitespace-nowrap text-right text-sm font-medium">
+      <div className="min-w-0 whitespace-nowrap text-right text-sm font-medium text-[#111827]">
         {value !== null &&
         value !== undefined &&
         value !== ""
@@ -77,9 +77,9 @@ function Section({
   className?: string;
 }) {
   return (
-    <Card className={`overflow-hidden ${className}`}>
-      <CardHeader className="border-b bg-muted/60 px-4 py-2.5">
-        <CardTitle className="text-sm font-semibold">
+    <Card className={`overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm ${className}`}>
+      <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+        <CardTitle className="text-sm font-semibold text-[#111827]">
           {title}
         </CardTitle>
       </CardHeader>
@@ -266,6 +266,7 @@ export default function ProductDetailsPage() {
 
         <Button
           variant="outline"
+          className="border-[#9CA3AF] bg-white text-[#111827] hover:bg-[#F3F4F6]"
           asChild
         >
           <Link href="/admin/products">
@@ -275,21 +276,21 @@ export default function ProductDetailsPage() {
         </Button>
       </div>
 
-      <div className="rounded-md border bg-background px-4 py-2.5">
+      <div className="rounded-md border border-[#C5CBD2] bg-white px-4 py-2.5 shadow-sm">
         <div className="flex items-center gap-3">
-          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">
+          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold text-[#111827]">
             {product.description}
           </h1>
 
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs font-medium text-[#4B5563]">
             Type:
           </span>
 
-          <span className="text-xs font-medium">
+          <span className="text-xs font-semibold text-[#111827]">
             {product.item_type == "default" ? "Single" : product.item_type || "-"}
           </span>
 
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs font-medium text-[#4B5563]">
             Serialized
           </span>
 
@@ -299,16 +300,16 @@ export default function ProductDetailsPage() {
 
       <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(220px,2fr)]">
 
-        <Card className="h-full min-w-0">
-          <CardHeader className="border-b bg-muted/60 px-2 py-1.5">
-            <CardTitle className="text-xs font-semibold">
+        <Card className="h-full min-w-0 overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+          <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+            <CardTitle className="text-sm font-semibold text-[#111827]">
               Images
             </CardTitle>
           </CardHeader>
 
-          <CardContent className="p-2">
+          <CardContent className="p-3">
 
-            <div className="flex h-[270px] items-center justify-center rounded-md border bg-muted/20">
+            <div className="flex h-[270px] items-center justify-center rounded-md border border-[#CBD5E1] bg-[#F8FAFC]">
               {image ? (
                 <img
                   src={
@@ -358,38 +359,38 @@ export default function ProductDetailsPage() {
           </CardContent>
         </Card>
 
-        <Card className="h-full min-w-0">
-          <CardHeader className="border-b bg-muted/60 px-4 py-2.5">
-            <CardTitle className="text-xs font-semibold">
+        <Card className="h-full min-w-0 overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+          <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+            <CardTitle className="text-sm font-semibold text-[#111827]">
               Pricing
             </CardTitle>
           </CardHeader>
 
           <CardContent className="px-4 py-0">
 
-            <div className="grid grid-cols-[1.2fr_1fr_1fr_1fr] border-b py-2 text-[10px] uppercase text-muted-foreground">
+            <div className="grid grid-cols-[1.2fr_1fr_1fr_1fr] border-b border-[#E2E6EA] py-2 text-[11px] font-semibold uppercase text-[#4B5563]">
               <span>Name</span>
               <span>Price</span>
               <span>Markup</span>
               <span>Margin</span>
             </div>
 
-            <div className="grid grid-cols-[1.2fr_1fr_1fr_1fr] border-b py-2.5 text-xs">
-              <span className="font-medium">Default</span>
+            <div className="grid grid-cols-[1.2fr_1fr_1fr_1fr] border-b border-[#E2E6EA] py-2.5 text-sm text-[#111827]">
+              <span className="font-medium text-[#374151]">Default</span>
               <span>{formatCurrency(price)}</span>
               <span>{calculateMarkup(price)}</span>
               <span>{calculateMargin(price)}</span>
             </div>
 
-            <div className="grid grid-cols-[1.2fr_1fr_1fr_1fr] border-b py-2.5 text-xs">
-              <span className="font-medium">MSRP</span>
+            <div className="grid grid-cols-[1.2fr_1fr_1fr_1fr] border-b border-[#E2E6EA] py-2.5 text-sm text-[#111827]">
+              <span className="font-medium text-[#374151]">MSRP</span>
               <span>{formatCurrency(msrp)}</span>
               <span>{calculateMarkup(msrp)}</span>
               <span>{calculateMargin(msrp)}</span>
             </div>
 
-            <div className="grid grid-cols-[1.2fr_1fr_1fr_1fr] border-b py-2.5 text-xs">
-              <span className="font-medium">Online</span>
+            <div className="grid grid-cols-[1.2fr_1fr_1fr_1fr] border-b border-[#E2E6EA] py-2.5 text-sm text-[#111827]">
+              <span className="font-medium text-[#374151]">Online</span>
               <span>{formatCurrency(onlinePrice)}</span>
               <span>{calculateMarkup(onlinePrice)}</span>
               <span>{calculateMargin(onlinePrice)}</span>
@@ -405,12 +406,12 @@ export default function ProductDetailsPage() {
               value={<YesNoBadge value={product.taxable} />}
             />
 
-            <div className="grid grid-cols-[150px_1fr] items-center border-b py-2.5">
-              <span className="text-sm font-medium">
+            <div className="grid grid-cols-[150px_1fr] items-center py-2.5">
+              <span className="text-sm font-medium text-[#374151]">
                 Tax Class
               </span>
 
-              <span className="text-sm">
+              <span className="text-sm font-medium text-[#111827]">
                 {product.tax_class_name || "-"}
               </span>
             </div>
@@ -599,7 +600,7 @@ export default function ProductDetailsPage() {
           title="Inventory reordering"
           className="xl:col-span-4"
         >
-          <div className="border-b py-2.5 text-sm font-medium">
+          <div className="border-b border-[#E2E6EA] py-2.5 text-sm font-semibold text-[#111827]">
             Manual reordering
           </div>
 
@@ -616,14 +617,14 @@ export default function ProductDetailsPage() {
 
       </div>
 
-      <Card>
-        <CardHeader className="border-b bg-muted/60 px-2 py-1.5">
-          <CardTitle className="text-xs font-semibold">
+      <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+        <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+          <CardTitle className="text-sm font-semibold text-[#111827]">
             Notes
           </CardTitle>
         </CardHeader>
 
-        <CardContent className="p-2">
+        <CardContent className="p-4">
 
           <div className="mb-3 flex items-center">
             <div className="flex items-center gap-2 text-sm">
@@ -631,7 +632,7 @@ export default function ProductDetailsPage() {
                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${
                   Boolean(product.display_note)
                     ? "border-primary bg-primary text-white"
-                    : "border-input bg-background"
+                    : "border-[#9CA3AF] bg-white"
                 }`}
                 aria-hidden="true"
               >
@@ -640,13 +641,13 @@ export default function ProductDetailsPage() {
                 )}
               </span>
 
-              <span className="text-sm">
+              <span className="text-sm font-medium text-[#374151]">
                 Display Note On Sales and Receipts
               </span>
             </div>
           </div>
 
-          <div className="min-h-[90px] whitespace-pre-wrap rounded-sm border bg-background p-3 text-sm leading-5">
+          <div className="min-h-[90px] whitespace-pre-wrap rounded-md border border-[#9CA3AF] bg-white p-3 text-sm leading-5 text-[#111827]">
             {product.note ||
               product.Note?.note ||
               "-"}

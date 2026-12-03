@@ -126,15 +126,15 @@ export default function ChatbotOverviewTab() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-            <CardTitle className="text-lg">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+            <CardTitle className="text-sm font-semibold text-[#111827]">
               Daily Token &amp; Spend Guard
             </CardTitle>
-            <Coins className="h-5 w-5 text-primary" />
+            <Coins className="h-4 w-4 text-primary" />
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-4 p-4">
             {metricsLoading ? (
               <div className="space-y-3">
                 <Skeleton className="h-6 w-1/2" />
@@ -205,12 +205,12 @@ export default function ChatbotOverviewTab() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-            <CardTitle className="text-lg">Catalog Match Coverage</CardTitle>
-            <Sprout className="h-5 w-5 text-primary" />
+        <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+            <CardTitle className="text-sm font-semibold text-[#111827]">Catalog Match Coverage</CardTitle>
+            <Sprout className="h-4 w-4 text-primary" />
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-4">
             {coverageLoading ? (
               <div className="space-y-3">
                 <Skeleton className="h-8 w-32" />

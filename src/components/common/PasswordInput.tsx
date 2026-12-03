@@ -28,7 +28,10 @@ export default function PasswordInput({
     <div className="form-group">
 
       {label && (
-        <label className="mb-2 fw-bold">
+        <label
+          className="mb-1 d-block"
+          style={{ fontSize: "13px", fontWeight: 500, color: "#374151" }}
+        >
           {label}
         </label>
       )}
@@ -43,6 +46,14 @@ export default function PasswordInput({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          style={{
+            height: "42px",
+            borderColor: "#9CA3AF",
+            backgroundColor: "#FFFFFF",
+            color: "#111827",
+            borderRadius: "6px",
+            padding: "8px 40px 8px 12px",
+          }}
         />
 
         <button

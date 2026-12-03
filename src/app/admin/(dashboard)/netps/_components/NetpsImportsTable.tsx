@@ -147,9 +147,9 @@ export default function NetpsImportsTable() {
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <CardTitle className="text-lg">Import Run History</CardTitle>
+    <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+      <CardHeader className="flex flex-col gap-3 border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <CardTitle className="text-sm font-semibold text-[#111827]">Import Run History</CardTitle>
 
         <div className="flex flex-wrap items-center gap-3">
           <Select
@@ -200,7 +200,7 @@ export default function NetpsImportsTable() {
         </div>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="p-4">
         {isLoading ? (
           <TableSkeleton
             perPage={6}

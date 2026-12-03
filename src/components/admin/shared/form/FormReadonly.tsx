@@ -14,7 +14,7 @@ function FormReadonly({
 
             {/* Label */}
             <div className="w-full md:w-1/4 shrink-0">
-                <label className="text-sm font-medium text-slate-700">
+                <label className="text-sm font-medium text-[#374151]">
                     {label}
                 </label>
             </div>
@@ -24,17 +24,17 @@ function FormReadonly({
                 <div
                     className="
                         flex
-                        min-h-12
+                        min-h-10
                         w-full
                         items-center
                         rounded-md
                         border
-                        border-input
-                        bg-muted/40
+                        border-[#9CA3AF]
+                        bg-[#F8FAFC]
                         px-3
                         py-2
                         text-sm
-                        text-slate-700
+                        text-[#111827]
                     "
                 >
                     {value || "-"}

@@ -31,7 +31,7 @@ const FormDatetimeInput = forwardRef(function FormDatetimeInputRender<
       name={name}
       render={({ field }) => (
         <FormItem className="flex flex-col md:flex-row md:gap-x-4 md:space-y-0">
-          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2 leading-snug">
+          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2.5 leading-snug text-[#374151] font-medium">
             {label}
           </FormLabel>
 

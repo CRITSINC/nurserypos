@@ -37,7 +37,7 @@ function FormPasswordInput<
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{label}</FormLabel>
+          <FormLabel className="text-[#374151] font-medium">{label}</FormLabel>
 
           <FormControl>
             <PasswordInput

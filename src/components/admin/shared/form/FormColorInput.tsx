@@ -39,7 +39,7 @@ export default function FormColorInput<
             name={name}
             render={({ field }) => (
                 <FormItem>
-                    <FormLabel>
+                    <FormLabel className="text-[#374151] font-medium">
                         {label}
                         {required &&
                         <span className="ml-1 text-red-500">
@@ -61,7 +61,7 @@ export default function FormColorInput<
                                         e.target.value
                                     )
                                 }
-                                className="h-11 w-16 cursor-pointer p-1"
+                                className="h-10 w-16 cursor-pointer p-1"
                             />
 
                             <Input
@@ -70,7 +70,7 @@ export default function FormColorInput<
                                 }
                                 readOnly
                                 placeholder=""
-                                className="h-11 flex-1"
+                                className="h-10 flex-1"
                             />
                         </div>
                     </FormControl>

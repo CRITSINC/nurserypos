@@ -185,14 +185,14 @@ export default function NetpsUploadCard() {
     : -1;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">Upload NetPS CSV</CardTitle>
-        <CardDescription>
+    <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+      <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+        <CardTitle className="text-sm font-semibold text-[#111827]">Upload NetPS CSV</CardTitle>
+        <CardDescription className="text-xs text-[#374151]">
           POST /api/v1/admin/netps/imports (max 500 MB)
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-4 p-4">
         <div className="grid gap-4 md:grid-cols-3">
           <div className="space-y-2">
             <Label>Mode</Label>

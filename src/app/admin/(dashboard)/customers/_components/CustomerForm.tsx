@@ -29,6 +29,7 @@ import {
 import {
   FormSubmitButton,
 } from "@/components/admin/shared/form/FormSubmitButton";
+import { TagMultiSelect } from "@/components/admin/shared/form/TagMultiSelect";
 
 import {
   FormField,
@@ -1219,13 +1220,13 @@ useEffect(() => {
 
                   <CustomerSection title="Contact">
 
-                    <div className="px-3 py-3 text-sm text-muted-foreground border-b">
+                    <div className="px-3 py-3 text-sm text-[#374151] border-b border-[#E2E6EA]">
                       To select your customer&apos;s
                       preferred contact method, you need
                       their explicit consent.
                     </div>
 
-                    <div className="px-3 py-3 border-b">
+                    <div className="px-3 py-3 border-b border-[#E2E6EA]">
                       <FormField
                         control={
                           form.control
@@ -1285,78 +1286,24 @@ useEffect(() => {
 
                   <CustomerSection title="Tags">
 
-                    <div className="px-3 py-2">
+                    <div className="p-3">
                       <FormField
                         control={form.control}
                         name="tags"
-                        render={({ field }) => {
-                          const selectedTags =
-                            typeof field.value === "string"
-                              ? field.value
-                                  .split(",")
-                                  .map((tag) => tag.trim())
-                                  .filter(Boolean)
-                              : [];
+                        render={({ field }) => (
+                          <FormItem className="space-y-0">
+                            <FormControl>
+                              <TagMultiSelect
+                                value={field.value}
+                                onChange={field.onChange}
+                                tags={uniqueTags}
+                                loading={loadingTags}
+                              />
+                            </FormControl>
 
-                          const toggleTag = (
-                            tagName: string
-                          ) => {
-                            const nextTags = selectedTags.includes(
-                              tagName
-                            )
-                              ? selectedTags.filter(
-                                  (tag) => tag !== tagName
-                                )
-                              : [...selectedTags, tagName];
-
-                            field.onChange(
-                              nextTags.join(", ")
-                            );
-                          };
-
-                          return (
-                            <FormItem className="space-y-0">
-                              <FormControl>
-                                <Select
-                                  value=""
-                                  onValueChange={toggleTag}
-                                >
-                                  <SelectTrigger className="w-full">
-                                    <SelectValue
-                                      placeholder={
-                                        selectedTags.length > 0
-                                          ? selectedTags.join(", ")
-                                          : loadingTags
-                                          ? "Loading tags..."
-                                          : "Select tags"
-                                      }
-                                    />
-                                  </SelectTrigger>
-
-                                  <SelectContent>
-                                   {uniqueTags.map((tag) => {
-                                      const isSelected =
-                                        selectedTags.includes(tag.name);
-
-                                      return (
-                                        <SelectItem
-                                          key={tag.name}
-                                          value={tag.name}
-                                        >
-                                          {isSelected
-                                            ? `✓ ${tag.name}`
-                                            : tag.name}
-                                        </SelectItem>
-                                      );
-                                    })}
-                                  </SelectContent>
-                                </Select>
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
-                          );
-                        }}
+                            <FormMessage />
+                          </FormItem>
+                        )}
                       />
                     </div>
 
@@ -1470,23 +1417,27 @@ function CustomerSection({
     <section
       className="
         overflow-hidden
-        rounded-md
+        rounded-lg
         border
-        bg-background
+        border-[#C5CBD2]
+        bg-white
+        shadow-sm
       "
     >
       <div
         className="
           border-b
-          bg-muted/50
-          px-3
-          py-2
+          border-[#C5CBD2]
+          bg-[#D9DDE2]
+          px-4
+          py-2.5
         "
       >
         <h3
           className="
             text-sm
             font-semibold
+            text-[#111827]
           "
         >
           {title}
@@ -1527,15 +1478,17 @@ function CustomerFieldRow({
         grid-cols-[140px_minmax(0,1fr)]
         items-center
         border-b
+        border-[#E2E6EA]
         last:border-b-0
       "
     >
       <div
         className="
           px-3
-          py-3
+          py-2.5
           text-sm
-          text-foreground
+          font-medium
+          text-[#374151]
         "
       >
         {label}

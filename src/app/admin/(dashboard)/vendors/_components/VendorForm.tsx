@@ -756,14 +756,14 @@ function VendorSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-md border">
-      <div className="border-b bg-muted px-3 py-2">
-        <h3 className="text-sm font-semibold">
+    <section className="overflow-hidden rounded-lg border border-[#C5CBD2] bg-white shadow-sm">
+      <div className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+        <h3 className="text-sm font-semibold text-[#111827]">
           {title}
         </h3>
       </div>
 
-      <div className="space-y-2 p-2">
+      <div className="space-y-3 p-4">
         {children}
       </div>
     </section>

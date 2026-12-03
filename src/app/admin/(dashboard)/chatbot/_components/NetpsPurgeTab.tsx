@@ -89,12 +89,12 @@ export default function NetpsPurgeTab() {
   };
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+    <div className="space-y-4">
+      <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
           <div>
-            <CardTitle className="text-lg">Latest NetPS Purge Status</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-sm font-semibold text-[#111827]">Latest NetPS Purge Status</CardTitle>
+            <CardDescription className="text-xs text-[#374151]">
               Verification certificate from GET /api/v1/admin/chatbot/netps/purge-status.
             </CardDescription>
           </div>
@@ -102,13 +102,14 @@ export default function NetpsPurgeTab() {
             type="button"
             variant="outline"
             size="sm"
+            className="border-[#9CA3AF] bg-white text-[#111827]"
             onClick={() => refetchStatus()}
           >
             <RefreshCw className="mr-2 h-4 w-4" />
             Refresh
           </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4">
           {statusLoading ? (
             <p className="text-sm text-muted-foreground">
               Loading purge status...
@@ -197,17 +198,17 @@ export default function NetpsPurgeTab() {
         </CardContent>
       </Card>
 
-      <Card className="border-destructive/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg text-destructive">
-            <ShieldAlert className="h-5 w-5" />
+      <Card className="overflow-hidden border-destructive/50 bg-white p-0 shadow-sm">
+        <CardHeader className="border-b border-destructive/30 bg-[#FEF2F2] px-4 py-2.5">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold text-destructive">
+            <ShieldAlert className="h-4 w-4" />
             NetPS Compliance Purge
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs text-[#374151]">
             POST /api/v1/admin/chatbot/netps/purge
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 p-4">
           <div className="space-y-2">
             <Label htmlFor="purge_reason">Reason *</Label>
             <Textarea

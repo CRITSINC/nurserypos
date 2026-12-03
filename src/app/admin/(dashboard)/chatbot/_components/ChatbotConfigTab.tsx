@@ -139,18 +139,18 @@ function ChatbotConfigForm({ config }: { config: AdminChatbotConfig }) {
   const lastUpdated = config.updated_at ?? config.updatedAt;
 
   return (
-    <form onSubmit={handleSave} className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Chatbot Controls</CardTitle>
-          <CardDescription>
+    <form onSubmit={handleSave} className="space-y-4">
+      <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+        <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+          <CardTitle className="text-sm font-semibold text-[#111827]">Chatbot Controls</CardTitle>
+          <CardDescription className="text-xs text-[#374151]">
             Purge Generation: <strong>#{config.purge_generation}</strong>
             {lastUpdated
               ? ` · Updated ${new Date(lastUpdated).toLocaleString()}`
               : ""}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3 p-4">
           <div className="flex items-center justify-between rounded-lg border p-4">
             <Label htmlFor="enabled">enabled</Label>
             <Switch id="enabled" checked={enabled} onCheckedChange={setEnabled} />
@@ -167,11 +167,11 @@ function ChatbotConfigForm({ config }: { config: AdminChatbotConfig }) {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Operational Parameters</CardTitle>
+      <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+        <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+          <CardTitle className="text-sm font-semibold text-[#111827]">Operational Parameters</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-5 md:grid-cols-2">
+        <CardContent className="grid gap-4 p-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="default_zone">Default Zone</Label>
             <Input

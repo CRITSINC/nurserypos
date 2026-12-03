@@ -196,16 +196,33 @@ const processPendingAction = () => {
       }
     >
       <form onSubmit={handleLogin}>
-        <div className="form-group">
+        <div className="form-group mb-3">
+          <label
+            htmlFor="login-email"
+            className="mb-1 d-block"
+            style={{ fontSize: "13px", fontWeight: 500, color: "#374151" }}
+          >
+            Email
+          </label>
           <input
+            id="login-email"
             type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            style={{
+              height: "42px",
+              borderColor: "#9CA3AF",
+              backgroundColor: "#FFFFFF",
+              color: "#111827",
+              borderRadius: "6px",
+              padding: "8px 12px",
+            }}
           />
         </div>
 
         <PasswordInput
+          label="Password"
           value={password}
           onChange={setPassword}
           placeholder="Password"

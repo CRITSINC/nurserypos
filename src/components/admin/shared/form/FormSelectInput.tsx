@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/admin/ui/select";
+import { cn } from "@/lib/utils";
 
 type Option = {
   label: string;
@@ -28,6 +29,8 @@ type FormSelectInputProps<TFormData extends FieldValues> = {
   placeholder?: string;
   options: Option[];
   disabled?: boolean;
+  labelClassName?: string;
+  triggerClassName?: string;
 };
 
 function FormSelectInput<TFormData extends FieldValues>({
@@ -37,6 +40,8 @@ function FormSelectInput<TFormData extends FieldValues>({
   placeholder = "Select",
   options,
   disabled,
+  labelClassName,
+  triggerClassName,
 }: FormSelectInputProps<TFormData>) {
   return (
     <FormField
@@ -44,7 +49,7 @@ function FormSelectInput<TFormData extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem className="flex flex-col md:flex-row md:gap-x-4 md:space-y-0">
-          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2 leading-snug">
+          <FormLabel className={cn("md:flex-shrink-0 md:w-1/4 md:mt-2.5 leading-snug text-[#374151] font-medium", labelClassName)}>
             {label}
           </FormLabel>
 
@@ -62,7 +67,7 @@ function FormSelectInput<TFormData extends FieldValues>({
                   field.onChange(Number(value));
                 }}
               >
-                <SelectTrigger className="h-12 w-full">
+                <SelectTrigger className={cn("h-10 w-full", triggerClassName)}>
                   <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
 

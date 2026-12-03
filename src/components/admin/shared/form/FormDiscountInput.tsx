@@ -54,24 +54,24 @@ function FormDiscountInput<TFormData extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem className="flex flex-col md:flex-row md:gap-x-4 md:space-y-0">
-          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2 leading-snug">
+          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2.5 leading-snug text-[#374151] font-medium">
             {label}
           </FormLabel>
 
           <div className="space-y-2 w-full">
             <FormControl>
               <div className="relative">
-                <div className="absolute top-0 left-0 border-r border-r-input h-12 w-10 text-lg rounded-l-md overflow-hidden">
+                <div className="absolute top-0 left-0 border-r border-r-[#9CA3AF] bg-[#E5E9EE] text-[#374151] h-10 w-10 text-base font-medium rounded-l-md overflow-hidden">
                   <div
                     className={cn(
-                      "flex flex-col h-24 w-10 duration-500",
-                      isPercentage && "-translate-y-12"
+                      "flex flex-col h-20 w-10 duration-500",
+                      isPercentage && "-translate-y-10"
                     )}
                   >
-                    <span className="h-12 w-10 grid place-items-center flex-shrink-0">
+                    <span className="h-10 w-10 grid place-items-center flex-shrink-0">
                       $
                     </span>
-                    <span className="h-12 w-10 grid place-items-center flex-shrink-0">
+                    <span className="h-10 w-10 grid place-items-center flex-shrink-0">
                       %
                     </span>
                   </div>
@@ -79,7 +79,7 @@ function FormDiscountInput<TFormData extends FieldValues>({
 
                 <Input
                   type="number"
-                  className="h-12 pl-14 pr-16"
+                  className="h-10 pl-14 pr-14"
                   onFocus={(e) => e.target.select()}
                   placeholder={placeholder}
                   {...field}
@@ -89,7 +89,7 @@ function FormDiscountInput<TFormData extends FieldValues>({
                   variant="secondary"
                   type="button"
                   onClick={handleDiscountTypeToggle}
-                  className="absolute h-12 w-12 top-0 right-0 rounded-l-none"
+                  className="absolute h-10 w-10 top-0 right-0 rounded-l-none border-l border-[#9CA3AF]"
                 >
                   <RefreshCw
                     className="size-4 transition-transform duration-500"

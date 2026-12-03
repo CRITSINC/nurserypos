@@ -17,6 +17,8 @@ type FormTextInputProps<TFormData extends FieldValues> = {
   placeholder: string;
   type?: React.HTMLInputTypeAttribute;
   className?: string;
+  inputClassName?: string;
+  labelClassName?: string;
   required?: boolean;
   disabled?: boolean;
 };
@@ -28,6 +30,8 @@ function FormTextInput<TFormData extends FieldValues>({
   placeholder,
   type,
   className,
+  inputClassName,
+  labelClassName,
   required,
   disabled
 }: FormTextInputProps<TFormData>) {
@@ -42,7 +46,7 @@ function FormTextInput<TFormData extends FieldValues>({
               className
             )}
           >
-          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2 leading-snug">
+          <FormLabel className={cn("md:flex-shrink-0 md:w-1/4 md:mt-2.5 leading-snug text-[#374151] font-medium", labelClassName)}>
             {label}
             {required &&
               <span className="ml-1 text-red-500">
@@ -54,7 +58,7 @@ function FormTextInput<TFormData extends FieldValues>({
           <div className="space-y-2 w-full">
             <FormControl>
               <Input
-                className="h-12"
+                className={cn("h-10", inputClassName)}
                 type={type}
                 placeholder={placeholder}
                 onFocus={

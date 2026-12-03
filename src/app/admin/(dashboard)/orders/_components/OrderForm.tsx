@@ -850,7 +850,7 @@ function AddressFields({
                   {...field}
                   value={field.value ?? ""}
                   readOnly
-                  className="h-12 w-full rounded-md border bg-muted px-3 text-sm"
+                  className="h-10 w-full rounded-md border border-[#9CA3AF] bg-[#F8FAFC] px-3 text-sm text-[#111827]"
                   placeholder="Country Code"
                 />
               </FormControl>
@@ -1035,9 +1035,9 @@ function OrderSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-md border bg-background">
-      <div className="border-b bg-muted/50 px-3 py-2">
-        <h3 className="text-sm font-semibold">
+    <section className="overflow-hidden rounded-lg border border-[#C5CBD2] bg-white shadow-sm">
+      <div className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+        <h3 className="text-sm font-semibold text-[#111827]">
           {title}
         </h3>
       </div>

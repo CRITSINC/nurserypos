@@ -20,10 +20,14 @@ import {
 
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetTitle,
 } from "@/components/admin/ui/sheet";
+
+import { Button } from "@/components/admin/ui/button";
 
 import {
   Form,
@@ -58,6 +62,7 @@ import {
 import {
   FormSubmitButton,
 } from "@/components/admin/shared/form/FormSubmitButton";
+import { TagMultiSelect } from "@/components/admin/shared/form/TagMultiSelect";
 
 import {
   productFormSchema,
@@ -137,6 +142,16 @@ type ProductEditStats = {
   salesYear?: number;
   salesAll?: number;
 };
+
+const POS_LABEL_CLASS = "text-[#374151] font-medium md:mt-2.5";
+const POS_INPUT_CLASS =
+  "h-10 !border !border-[#9CA3AF] bg-transparent text-[#111827] placeholder:text-[#6B7280] focus-visible:!border-[#2563EB] focus-visible:ring-[#2563EB]/20 disabled:!border-[#9CA3AF] disabled:bg-transparent disabled:text-[#6B7280] disabled:opacity-100";
+const POS_PRICE_CONTAINER_CLASS =
+  "h-10 !border !border-[#9CA3AF] bg-transparent focus-within:!border-[#2563EB] focus-within:ring-[#2563EB]/20";
+const POS_PRICE_PREFIX_CLASS =
+  "w-10 !border-r !border-[#9CA3AF] bg-[#E5E9EE] text-[#374151] font-medium";
+const POS_SELECT_TRIGGER_CLASS =
+  "h-10 !border !border-[#9CA3AF] bg-transparent text-[#111827] data-[placeholder]:text-[#6B7280] focus:!border-[#2563EB] focus:ring-[#2563EB]/20";
 
 const productTypeOptions = [
   {
@@ -694,7 +709,7 @@ export default function ProductForm({
 
                 <div
                   className="
-                    space-y-6
+                    space-y-4
                   "
                 >
 
@@ -706,9 +721,9 @@ export default function ProductForm({
                       className="
                         grid
                         grid-cols-1
-                        gap-6
-                        lg:grid-cols-[minmax(0,1fr)_220px_auto]
-                        lg:items-end
+                        gap-4
+                        lg:grid-cols-[minmax(0,1fr)_210px_auto]
+                        lg:items-center
                       "
                     >
 
@@ -722,6 +737,12 @@ export default function ProductForm({
                         label="Description"
 
                         placeholder="Description"
+
+                        className="md:items-center"
+
+                        labelClassName="text-[#374151] font-medium md:w-auto md:mt-0"
+
+                        inputClassName={POS_INPUT_CLASS}
                       />
 
 
@@ -730,7 +751,7 @@ export default function ProductForm({
                         name="item_type"
                         render={({ field }) => (
                           <FormItem className="flex items-center gap-3 space-y-0">
-                            <FormLabel className="mb-0 shrink-0 whitespace-nowrap">
+                            <FormLabel className="mb-0 shrink-0 whitespace-nowrap text-[#374151] font-medium">
                               Type
                             </FormLabel>
 
@@ -739,7 +760,7 @@ export default function ProductForm({
                                 value={field.value || ""}
                                 onValueChange={field.onChange}
                               >
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className={`w-full ${POS_SELECT_TRIGGER_CLASS}`}>
                                   <SelectValue placeholder="Select Type" />
                                 </SelectTrigger>
 
@@ -802,13 +823,13 @@ export default function ProductForm({
                       className="
                         grid
                         grid-cols-1
-                        gap-6
+                        gap-4
                         xl:grid-cols-[minmax(0,1.15fr)_minmax(400px,0.85fr)_285px]
                       "
                     >
                       <div
                         className="
-                          space-y-6
+                          space-y-4
                         "
                       >
 
@@ -856,7 +877,7 @@ export default function ProductForm({
 
                       <div
                         className="
-                          space-y-6
+                          space-y-4
                         "
                       >
 
@@ -916,13 +937,13 @@ export default function ProductForm({
                       className="
                         grid
                         grid-cols-1
-                        gap-6
+                        gap-4
                         xl:grid-cols-[minmax(0,1.15fr)_minmax(400px,0.85fr)]
                       "
                     >
                       <div
                         className="
-                          space-y-6
+                          space-y-4
                         "
                       >
 
@@ -942,6 +963,10 @@ export default function ProductForm({
                             placeholder="0"
 
                             type="number"
+
+                            labelClassName={POS_LABEL_CLASS}
+
+                            inputClassName={POS_INPUT_CLASS}
                           />
 
                         </ProductSection>
@@ -1003,7 +1028,7 @@ export default function ProductForm({
 
                       <div
                         className="
-                          space-y-6
+                          space-y-4
                         "
                       >
 
@@ -1071,22 +1096,42 @@ export default function ProductForm({
 
               </FormSheetBody>
 
-              <FormSheetFooter
+              <SheetFooter
                 className="
-                  gap-4
+                  flex-shrink-0
+                  flex-row
+                  items-center
+                  justify-end
+                  gap-3
                   border-t
-                  px-5
-                  py-4
+                  bg-popover
+                  px-6
+                  py-3
                 "
               >
+                <SheetClose asChild>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="h-9 min-w-[130px] px-4 text-sm"
+                  >
+                    Cancel
+                  </Button>
+                </SheetClose>
+
                 <FormSubmitButton
+                  size="sm"
                   isPending={
                     isSubmitting
                   }
 
                   className="
-                    h-11
-                    w-full
+                    h-9
+                    min-w-[130px]
+                    w-auto
+                    px-4
+                    text-sm
                   "
                 >
                   {isEdit
@@ -1094,7 +1139,7 @@ export default function ProductForm({
                     : "Create Product"}
                 </FormSubmitButton>
 
-              </FormSheetFooter>
+              </SheetFooter>
 
             </FormSheetContent>
 
@@ -1119,7 +1164,7 @@ function IdFields({
   return (
     <div
       className="
-        space-y-5
+        space-y-3
       "
     >
 
@@ -1133,6 +1178,10 @@ function IdFields({
         label="System ID"
 
         placeholder="System ID"
+
+        labelClassName={POS_LABEL_CLASS}
+
+        inputClassName={POS_INPUT_CLASS}
 
         disabled
       />
@@ -1148,6 +1197,10 @@ function IdFields({
         label="UPC"
 
         placeholder="UPC"
+
+        labelClassName={POS_LABEL_CLASS}
+
+        inputClassName={POS_INPUT_CLASS}
       />
 
 
@@ -1161,6 +1214,10 @@ function IdFields({
         label="EAN"
 
         placeholder="EAN"
+
+        labelClassName={POS_LABEL_CLASS}
+
+        inputClassName={POS_INPUT_CLASS}
       />
 
 
@@ -1174,6 +1231,10 @@ function IdFields({
         label="Custom SKU"
 
         placeholder="Custom SKU"
+
+        labelClassName={POS_LABEL_CLASS}
+
+        inputClassName={POS_INPUT_CLASS}
       />
 
 
@@ -1187,6 +1248,10 @@ function IdFields({
         label="Manufact. SKU"
 
         placeholder="Manufact. SKU"
+
+        labelClassName={POS_LABEL_CLASS}
+
+        inputClassName={POS_INPUT_CLASS}
       />
 
     </div>
@@ -1216,13 +1281,15 @@ function OrganizeFields({
   tagsLoading: boolean;
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <FormSelectInput
         control={form.control}
         name="category_id"
         label="Category"
         placeholder="None"
         options={categoryOptions}
+        labelClassName={POS_LABEL_CLASS}
+        triggerClassName={POS_SELECT_TRIGGER_CLASS}
       />
 
       <FormSelectInput
@@ -1231,76 +1298,33 @@ function OrganizeFields({
         label="Brand"
         placeholder="Select or Enter a Brand"
         options={brandOptions}
+        labelClassName={POS_LABEL_CLASS}
+        triggerClassName={POS_SELECT_TRIGGER_CLASS}
       />
 
       <FormField
         control={form.control}
         name="tags"
-        render={({ field }) => {
-          const selectedTags =
-            typeof field.value === "string"
-              ? field.value
-                .split(",")
-                .map((tag: string) => tag.trim())
-                .filter(Boolean)
-              : [];
+        render={({ field }) => (
+          <FormItem className="flex flex-col md:flex-row md:gap-x-4 md:space-y-0">
+            <FormLabel className={`md:flex-shrink-0 md:w-1/4 leading-snug ${POS_LABEL_CLASS}`}>
+              Tags
+            </FormLabel>
 
-          const toggleTag = (tagName: string) => {
-            const nextTags = selectedTags.includes(tagName)
-              ? selectedTags.filter(
-                (tag: string) => tag !== tagName
-              )
-              : [...selectedTags, tagName];
-
-            field.onChange(nextTags.join(", "));
-          };
-
-          return (
-            <FormItem className="space-y-0">
-              <FormLabel>Tags</FormLabel>
-
+            <div className="space-y-2 w-full">
               <FormControl>
-                <Select
-                  value=""
-                  onValueChange={toggleTag}
-                  disabled={tagsLoading}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue
-                      placeholder={
-                        selectedTags.length > 0
-                          ? selectedTags.join(", ")
-                          : tagsLoading
-                            ? "Loading tags..."
-                            : "Select tags"
-                      }
-                    />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {tags.map((tag) => {
-                      const isSelected =
-                        selectedTags.includes(tag.name);
-
-                      return (
-                        <SelectItem
-                          key={tag.name}
-                          value={tag.name}
-                        >
-                          {isSelected
-                            ? `✓ ${tag.name}`
-                            : tag.name}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
+                <TagMultiSelect
+                  value={field.value}
+                  onChange={field.onChange}
+                  tags={tags}
+                  loading={tagsLoading}
+                />
               </FormControl>
 
               <FormMessage />
-            </FormItem>
-          );
-        }}
+            </div>
+          </FormItem>
+        )}
       />
     </div>
   );
@@ -1380,9 +1404,22 @@ function PricingSection({
 
       <div
         className="
-          space-y-5
+          space-y-3
         "
       >
+
+        {isEdit && (
+          <div className="hidden md:grid md:grid-cols-[minmax(180px,1.4fr)_140px] md:gap-4 border-b border-[#E2E6EA] pb-2 text-[11px] font-semibold uppercase tracking-wide text-[#4B5563]">
+            <div className="flex items-center gap-4">
+              <span className="w-1/4 shrink-0">Name</span>
+              <span>Price</span>
+            </div>
+            <div className="grid grid-cols-2 gap-4 text-right">
+              <span>Markup</span>
+              <span>Margin</span>
+            </div>
+          </div>
+        )}
 
         <PriceRow
           form={
@@ -1444,9 +1481,10 @@ function PricingSection({
           className="
             grid
             grid-cols-1
-            gap-5
-            sm:grid-cols-[minmax(0,1fr)_180px]
-            sm:items-end
+            gap-6
+            sm:grid-cols-[minmax(140px,auto)_minmax(220px,1fr)]
+            sm:items-center
+            sm:gap-8
           "
         >
 
@@ -1471,6 +1509,8 @@ function PricingSection({
                 : "Tax Class"
             }
             options={taxClassOptions}
+            labelClassName="text-[#374151] font-medium md:w-auto md:mt-0 md:self-center whitespace-nowrap"
+            triggerClassName={POS_SELECT_TRIGGER_CLASS}
           />
 
         </div>
@@ -1501,13 +1541,11 @@ function PriceRow({
 
   return (
     <div
-      className="
-        grid
-        grid-cols-1
-        gap-3
-        md:grid-cols-[minmax(100px,0.8fr)_minmax(180px,1fr)]
-        md:items-end
-      "
+      className={
+        isEdit
+          ? "grid grid-cols-1 gap-3 md:grid-cols-[minmax(180px,1.4fr)_140px] md:items-center md:gap-4"
+          : "grid grid-cols-1"
+      }
     >
 
       <FormPriceInput
@@ -1524,6 +1562,14 @@ function PriceRow({
         }
 
         placeholder="0.00"
+
+        labelClassName={POS_LABEL_CLASS}
+
+        containerClassName={POS_PRICE_CONTAINER_CLASS}
+
+        prefixClassName={POS_PRICE_PREFIX_CLASS}
+
+        inputClassName="bg-transparent text-[#111827] placeholder:text-[#6B7280]"
       />
 
 
@@ -1534,20 +1580,14 @@ function PriceRow({
             md:grid
             md:grid-cols-2
             md:gap-4
-            md:pb-1
+            text-right
+            text-sm
+            font-medium
+            text-[#374151]
           "
         >
-
-          <PricingMetric
-            label="Markup"
-            value="—"
-          />
-
-          <PricingMetric
-            label="Margin"
-            value="—"
-          />
-
+          <span>—</span>
+          <span>—</span>
         </div>
       )}
 
@@ -1611,7 +1651,7 @@ function InventoryDefaultsSection({
 
       <div
         className="
-          space-y-5
+          space-y-3
         "
       >
 
@@ -1625,6 +1665,14 @@ function InventoryDefaultsSection({
           label="Default Cost"
 
           placeholder="0.00"
+
+          labelClassName={POS_LABEL_CLASS}
+
+          containerClassName={POS_PRICE_CONTAINER_CLASS}
+
+          prefixClassName={POS_PRICE_PREFIX_CLASS}
+
+          inputClassName="bg-transparent text-[#111827] placeholder:text-[#6B7280]"
         />
 
   
@@ -1644,6 +1692,10 @@ function InventoryDefaultsSection({
           options={
             vendorOptions
           }
+
+          labelClassName={POS_LABEL_CLASS}
+
+          triggerClassName={POS_SELECT_TRIGGER_CLASS}
         />
 
 
@@ -1657,6 +1709,10 @@ function InventoryDefaultsSection({
           label="Vendor ID"
 
           placeholder="Vendor ID"
+
+          labelClassName={POS_LABEL_CLASS}
+
+          inputClassName={POS_INPUT_CLASS}
         />
 
       </div>
@@ -1678,7 +1734,7 @@ function ReorderingSection({
 
       <div
         className="
-          space-y-5
+          space-y-3
         "
       >
 
@@ -1694,6 +1750,10 @@ function ReorderingSection({
           placeholder="0"
 
           type="number"
+
+          labelClassName={POS_LABEL_CLASS}
+
+          inputClassName={POS_INPUT_CLASS}
         />
 
 
@@ -1709,6 +1769,10 @@ function ReorderingSection({
           placeholder="0"
 
           type="number"
+
+          labelClassName={POS_LABEL_CLASS}
+
+          inputClassName={POS_INPUT_CLASS}
         />
 
       </div>
@@ -1816,17 +1880,19 @@ function NotesSection({
           resize-y
           rounded-md
           border
-          border-input
-          bg-background
+          !border
+          !border-[#9CA3AF]
+          bg-transparent
           px-4
           py-3
           text-sm
           leading-6
+          text-[#111827]
           outline-none
-          placeholder:text-muted-foreground
-          focus-visible:border-ring
+          placeholder:text-[#6B7280]
+          focus-visible:border-[#2563EB]
           focus-visible:ring-2
-          focus-visible:ring-ring/20
+          focus-visible:ring-[#2563EB]/20
         "
       />
 
@@ -2346,14 +2412,16 @@ function InfoPanel({
         overflow-hidden
         rounded-md
         border
-        bg-background
+        border-[#C5CBD2]
+        bg-white
       "
     >
 
       <div
         className="
           border-b
-          bg-muted/50
+          border-[#C5CBD2]
+          bg-[#D9DDE2]
           px-4
           py-2.5
         "
@@ -2363,6 +2431,7 @@ function InfoPanel({
           className="
             text-sm
             font-semibold
+            text-[#111827]
           "
         >
           {title}
@@ -2393,6 +2462,7 @@ function InfoPanel({
                 justify-between
                 gap-3
                 border-b
+                border-[#E2E6EA]
                 px-3
                 py-2.5
                 text-sm
@@ -2400,7 +2470,7 @@ function InfoPanel({
               "
             >
 
-              <span>
+              <span className="text-[#374151]">
                 {label}
               </span>
 
@@ -2408,6 +2478,7 @@ function InfoPanel({
               <span
                 className="
                   font-medium
+                  text-[#111827]
                 "
               >
                 {value}
@@ -2439,7 +2510,8 @@ function ProductSection({
         overflow-hidden
         rounded-lg
         border
-        bg-background
+        border-[#C5CBD2]
+        bg-white
         shadow-sm
       "
     >
@@ -2447,9 +2519,10 @@ function ProductSection({
       <div
         className="
           border-b
-          bg-muted/50
-          px-5
-          py-3
+          border-[#C5CBD2]
+          bg-[#D9DDE2]
+          px-4
+          py-2.5
         "
       >
 
@@ -2457,6 +2530,7 @@ function ProductSection({
           className="
             text-sm
             font-semibold
+            text-[#111827]
           "
         >
           {title}
@@ -2467,8 +2541,7 @@ function ProductSection({
 
       <div
         className="
-          p-5
-          lg:p-6
+          p-4
         "
       >
         {children}
@@ -2528,7 +2601,9 @@ function CheckboxField({
       <span
         className="
           text-sm
+          font-medium
           leading-5
+          text-[#374151]
         "
       >
         {label}

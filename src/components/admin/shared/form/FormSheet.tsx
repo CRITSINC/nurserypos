@@ -45,17 +45,24 @@ type FormSheetFooterProps = {
 };
 
 export const FormSheetFooter = ({ className, children }: FormSheetFooterProps) => (
-  <SheetFooter className={className ? "flex-shrink-0 border-t bg-popover sm:flex-row-reverse" : className }>
-    {children}
-
+  <SheetFooter
+    className={
+      className
+        ? `flex-shrink-0 flex-row items-center justify-end gap-3 border-t bg-popover px-6 py-3 ${className}`
+        : "flex-shrink-0 flex-row items-center justify-end gap-3 border-t bg-popover px-6 py-3"
+    }
+  >
     <SheetClose asChild>
       <Button
+        type="button"
         variant="secondary"
-        size="lg"
-        className="w-full hidden sm:inline-flex"
+        size="sm"
+        className="h-9 min-w-[130px] px-4 text-sm"
       >
         Cancel
       </Button>
     </SheetClose>
+
+    {children}
   </SheetFooter>
 );

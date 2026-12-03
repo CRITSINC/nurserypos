@@ -407,8 +407,8 @@ const onSubmit = async (
 
               <FormSheetBody>
 
-                <div className="space-y-8">
-                  <div className="rounded-lg border bg-background p-6 space-y-5">
+                <div className="space-y-4">
+                  <div className="rounded-lg border border-[#C5CBD2] bg-white p-4 space-y-4 shadow-sm">
 
                     <div>
 
@@ -476,7 +476,7 @@ const onSubmit = async (
 
                   </div>
 
-                  <div className="rounded-lg border bg-background p-6 space-y-6">
+                  <div className="rounded-lg border border-[#C5CBD2] bg-white p-4 space-y-4 shadow-sm">
 
                     <h3 className="text-lg font-semibold">
                       Banner Information
@@ -592,7 +592,7 @@ const onSubmit = async (
                                   field.ref
                                 }
                                 placeholder="Enter Sort Order Here"
-                                className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                className="flex h-10 w-full rounded-md !border !border-[#9CA3AF] bg-transparent px-3 py-2 text-sm text-[#111827] ring-offset-background focus-visible:outline-none focus-visible:!border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/20"
                               />
 
                             </FormControl>

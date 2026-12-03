@@ -40,7 +40,7 @@ function FormSlugInput<TFormData extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem className="flex flex-col md:flex-row md:gap-x-4 md:space-y-0">
-          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2 leading-snug">
+          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2.5 leading-snug text-[#374151] font-medium">
             {label}
           </FormLabel>
 
@@ -49,14 +49,14 @@ function FormSlugInput<TFormData extends FieldValues>({
               <div className="relative">
                 <Input
                   type="text"
-                  className="h-12 pr-[6.75rem] sm:pr-32"
+                  className="h-10 pr-[6.75rem] sm:pr-32"
                   {...field}
                 />
 
                 <Button
                   type="button"
                   variant="secondary"
-                  className="absolute top-0 right-0 border border-input px-6 h-12 w-24 sm:w-28 grid place-items-center rounded-none rounded-r-md flex-shrink-0"
+                  className="absolute top-0 right-0 border border-[#9CA3AF] px-6 h-10 w-24 sm:w-28 grid place-items-center rounded-none rounded-r-md flex-shrink-0"
                   onClick={handleGenerateSlug}
                 >
                   Generate

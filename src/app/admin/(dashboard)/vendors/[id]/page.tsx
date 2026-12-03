@@ -26,12 +26,12 @@ function DetailRow({
   value: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[160px_1fr] items-center border-b py-3 last:border-0">
-      <span className="text-sm font-medium text-muted-foreground">
+    <div className="grid grid-cols-[160px_1fr] items-center border-b border-[#E2E6EA] py-3 last:border-0">
+      <span className="text-sm font-medium text-[#374151]">
         {label}
       </span>
 
-      <div className="text-sm font-medium break-words">
+      <div className="text-sm font-medium text-[#111827] break-words">
         {value || "-"}
       </div>
     </div>
@@ -46,9 +46,9 @@ function DetailSection({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="overflow-hidden rounded-none border">
-      <CardHeader className="border-b bg-muted/60 px-4 py-3">
-        <CardTitle className="text-base font-semibold">
+    <Card className="overflow-hidden rounded-lg border-[#C5CBD2] bg-white p-0 shadow-sm">
+      <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+        <CardTitle className="text-sm font-semibold text-[#111827]">
           {title}
         </CardTitle>
       </CardHeader>

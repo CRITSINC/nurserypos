@@ -333,7 +333,7 @@ export default function CategoryForm({
                         gap-x-4
                       "
                     >
-                      <div className="text-sm">
+                      <div className="text-sm font-medium text-[#374151]">
                         Parent
                       </div>
 
@@ -349,18 +349,18 @@ export default function CategoryForm({
                   )}
 
                   {isEdit && (
-                    <div className="space-y-0">
+                    <div className="overflow-hidden rounded-lg border border-[#C5CBD2] bg-white shadow-sm">
 
                       <div
                         className="
-                          border
-                          border-b-0
-                          bg-muted
-                          px-2
-                          py-2
+                          border-b
+                          border-[#C5CBD2]
+                          bg-[#D9DDE2]
+                          px-4
+                          py-2.5
                         "
                       >
-                        <span className="text-sm font-semibold">
+                        <span className="text-sm font-semibold text-[#111827]">
                           Add Subcategory
                         </span>
                       </div>
@@ -368,167 +368,71 @@ export default function CategoryForm({
                       <div
                         className="
                           grid
-                          grid-cols-[160px_minmax(0,1fr)_300px]
-                          border
+                          grid-cols-[160px_minmax(0,1fr)_220px]
+                          items-center
+                          gap-3
+                          p-4
                         "
                       >
-                        <div
-                          className="
-                            flex
-                            items-center
-                            border-r
-                            px-2
-                            text-sm
-                          "
-                        >
+                        <div className="text-sm font-medium text-[#374151]">
                           Name
                         </div>
 
-                        <div
-                          className="
-                            flex
-                            items-center
-                            border-r
-                            px-2
-                          "
+                        <Input
+                          value={newSubcategory}
+                          onChange={(event) =>
+                            setNewSubcategory(event.target.value)
+                          }
+                          placeholder="Subcategory name"
+                          className="h-10"
+                        />
+
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleAddSubcategory}
+                          disabled={!newSubcategory.trim() || creating}
+                          className="h-10 w-full"
                         >
-                          <Input
-                            value={
-                              newSubcategory
-                            }
-                            onChange={(
-                              event
-                            ) =>
-                              setNewSubcategory(
-                                event.target
-                                  .value
-                              )
-                            }
-                            placeholder="Name"
-                            className="
-                              h-8
-                              border-0
-                              px-1
-                              shadow-none
-                              focus-visible:ring-0
-                            "
-                          />
-                        </div>
-
-                        <div className="p-1">
-                          <Button
-                            type="button"
-                            onClick={
-                              handleAddSubcategory
-                            }
-                            disabled={
-                              !newSubcategory.trim() ||
-                              creating
-                            }
-                            className="
-                              h-8
-                              w-full
-                            "
-                          >
-                            <Plus
-                              className="
-                                mr-1
-                                h-4
-                                w-4
-                              "
-                            />
-
-                            {creating
-                              ? "Adding..."
-                              : "Add Subcategory"}
-                          </Button>
-                        </div>
+                          <Plus className="mr-1.5 h-4 w-4" />
+                          {creating ? "Adding..." : "Add Subcategory"}
+                        </Button>
                       </div>
 
                     </div>
                   )}
 
                   {isEdit && (
-                    <div className="space-y-2">
+                    <div className="overflow-hidden rounded-lg border border-[#C5CBD2] bg-white shadow-sm">
 
-                      <h3
-                        className="
-                          text-base
-                          font-semibold
-                        "
-                      >
-                        Subcategories
-                      </h3>
-
-                      <div
-                        className="
-                          overflow-hidden
-                          border
-                        "
-                      >
-
-                        <div
-                          className="
-                            border-b
-                            bg-muted/20
-                            px-4
-                            py-2
-                            text-sm
-                          "
-                        >
-                          NAME
-                        </div>
-
-                        {category?.children
-                          ?.length ? (
-
-                          category.children.map(
-                            (child) => (
-                              <div
-                                key={child.id}
-                                className="
-                                  border-b
-                                  px-10
-                                  py-2
-                                  text-sm
-                                  last:border-b-0
-                                "
-                              >
-                                <span
-                                  className="
-                                    mr-1
-                                    text-primary
-                                  "
-                                >
-                                  →
-                                </span>
-
-                                <span
-                                  className="
-                                    text-primary
-                                  "
-                                >
-                                  {child.name}
-                                </span>
-                              </div>
-                            )
-                          )
-
-                        ) : (
-                          <div
-                            className="
-                              px-4
-                              py-6
-                              text-center
-                              text-sm
-                              text-muted-foreground
-                            "
-                          >
-                            No subcategories found.
-                          </div>
-                        )}
-
+                      <div className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+                        <h3 className="text-sm font-semibold text-[#111827]">
+                          Subcategories
+                        </h3>
                       </div>
+
+                      <div className="border-b border-[#E2E6EA] bg-[#F8FAFC] px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-[#4B5563]">
+                        Name
+                      </div>
+
+                      {category?.children?.length ? (
+                        category.children.map((child) => (
+                          <div
+                            key={child.id}
+                            className="border-b border-[#E2E6EA] px-6 py-2.5 text-sm last:border-b-0"
+                          >
+                            <span className="mr-1.5 text-primary">→</span>
+                            <span className="font-medium text-primary">
+                              {child.name}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="px-4 py-6 text-center text-sm text-[#6B7280]">
+                          No subcategories found.
+                        </div>
+                      )}
+
                     </div>
                   )}
 

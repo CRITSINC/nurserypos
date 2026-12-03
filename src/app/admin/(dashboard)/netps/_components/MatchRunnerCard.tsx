@@ -51,18 +51,18 @@ export default function MatchRunnerCard() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">
+    <Card className="overflow-hidden border-[#C5CBD2] bg-white p-0 shadow-sm">
+      <CardHeader className="border-b border-[#C5CBD2] bg-[#D9DDE2] px-4 py-2.5">
+        <CardTitle className="text-sm font-semibold text-[#111827]">
           Catalog-to-Plant Match Runner
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-xs text-[#374151]">
           Runs fuzzy botanical/common/cultivar matching against active
           Lightspeed products. Never overwrites human staff decisions (approved,
           rejected, needs_info).
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 p-4">
         <div className="grid gap-4 md:grid-cols-3 md:items-end">
           <div className="space-y-2">
             <Label>Matching Scope</Label>
