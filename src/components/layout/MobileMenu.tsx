@@ -467,7 +467,7 @@ const MobileMenu = ({ isToggled, toggleClick }: any) => {
                             </Link>
 
                             <Link
-                                href="https://twitter.com/glenechocaledon"
+                                href="https://x.com/glenechocaledon"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
@@ -478,7 +478,7 @@ const MobileMenu = ({ isToggled, toggleClick }: any) => {
                             </Link>
 
                             <Link
-                                href="https://www.instagram.com/glenechonurseries/?hl=en"
+                                href="https://www.instagram.com/glenechonurseries"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >

@@ -32,6 +32,8 @@ const Footer = () => {
                                     <img
                                         src="/assets/imgs/banner/Mask-Group.png"
                                         alt="newsletter"
+                                        loading="lazy"
+                                        decoding="async"
                                     />
                                 </div>
                             </div>
@@ -41,13 +43,13 @@ const Footer = () => {
 
                 <section className="section-padding footer-mid">
                     <div className="container pt-15 pb-20">
-                        <div className="row">
-                            <div className="col">
+                        <div className="row gy-4">
+                            <div className="col-lg-3 col-md-6">
                                 <div
                                     className="widget-about font-md mb-md-3 mb-lg-3 mb-xl-0  wow animate__animated animate__fadeInUp"
                                     data-wow-delay="0"
                                 >
-                                    <div className="logo  mb-30">
+                                    <div className="logo mb-30">
                                         <Link href="/" className="mb-15">
                                             <img
                                                 src="/assets/imgs/theme/LOGO-GEN.svg"
@@ -55,6 +57,53 @@ const Footer = () => {
                                             />
                                         </Link>
                                     </div>
+                                </div>
+                            </div>
+                            <div
+                                className="footer-link-widget col-lg-3 col-md-6 col-6 wow animate__animated animate__fadeInUp"
+                                data-wow-delay=".1s"
+                                style={{ marginRight: 0, minWidth: 0 }}
+                            >
+                                <h4 className="widget-title">Quick Links</h4>
+                                <ul className="footer-list mb-sm-5 mb-md-0">
+                                    <li>
+                                        <Link href="/about">About Us</Link>
+                                    </li>
+                                    <li>
+                                        <a href="/privacy-policy">Privacy Policy</a>
+                                    </li>
+                                    <li>
+                                        <a href="/terms">Terms &amp; Conditions</a>
+                                    </li>
+                                    <li>
+                                        <a href="/contact">Contact Us</a>
+                                    </li>
+                                    <li>
+                                        <a href="/warranty">Our Warranty</a>
+                                    </li>
+                                    <li>
+                                        <a href="/careers">Careers</a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div
+                                className="footer-link-widget col-lg-2 col-md-6 col-6 wow animate__animated animate__fadeInUp"
+                                data-wow-delay=".2s"
+                                style={{ marginRight: 0, minWidth: 0 }}
+                            >
+                                <h4 className="widget-title">Account</h4>
+                                <ul className="footer-list mb-sm-5 mb-md-0">
+                                    <li>
+                                        <Link href="/login">Sign In</Link>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div className="col-lg-4 col-md-6">
+                                <div
+                                    className="widget-about font-md mb-md-3 mb-lg-3 mb-xl-0 wow animate__animated animate__fadeInUp"
+                                    data-wow-delay=".25s"
+                                >
+                                    <h4 className="widget-title">Contact</h4>
                                     <ul className="contact-infor">
                                         <li>
                                             <img
@@ -94,52 +143,6 @@ const Footer = () => {
                                     </ul>
                                 </div>
                             </div>
-                            <div
-                                className="footer-link-widget col  wow animate__animated animate__fadeInUp"
-                                data-wow-delay=".1s"
-                            >
-                                <h4 className="widget-title">Quick Links</h4>
-                                <ul className="footer-list  mb-sm-5 mb-md-0">
-                                    <li>
-                                        <Link href="/about">About Us</Link>
-                                    </li>
-                                    {/* <li>
-                                        <a href="#">Delivery Information</a>
-                                    </li> */}
-                                    <li>
-                                        <a href="/privacy-policy">Privacy Policy</a>
-                                    </li>
-                                    <li>
-                                        <a href="/terms">Terms &amp; Conditions</a>
-                                    </li>
-                                    <li>
-                                        <a href="/contact">Contact Us</a>
-                                    </li>
-                                    <li>
-                                        <a href="/warranty">Our Warranty</a>
-                                    </li>                                    
-                                    <li>
-                                        <a href="/careers">Careers</a>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div
-                                className="footer-link-widget col  wow animate__animated animate__fadeInUp"
-                                data-wow-delay=".2s"
-                            >
-                                <h4 className="widget-title ">Account</h4>
-                                <ul className="footer-list  mb-sm-5 mb-md-0">
-                                    <li>
-                                        <Link href="/login">Sign In</Link>
-                                    </li>
-                                    {/* <li>
-                                        <a href="#">Track My Order</a>
-                                    </li>
-                                    <li>
-                                        <a href="#">Help Ticket</a>
-                                    </li>                            */}
-                                </ul>
-                            </div>
                         </div>
                     </div>
                 </section>
@@ -170,7 +173,7 @@ const Footer = () => {
                             </div>
                         </div>
                         <div className="col-xl-4 col-lg-6 col-md-6 text-end d-none d-md-block">
-                            <div className="mobile-social-icon">
+                            <div className="mobile-social-icon" style={{ paddingRight: "80px" }}>
                                 <h6>Follow Us</h6>
                                 <a href="https://www.facebook.com/glenechonurseries" target="_blank" rel="noopener noreferrer">
                                     <img
@@ -178,13 +181,13 @@ const Footer = () => {
                                         alt="nest"
                                     />
                                 </a>
-                                <a href="https://twitter.com/glenechocaledon" target="_blank" rel="noopener noreferrer">
+                                <a href="https://x.com/glenechocaledon" target="_blank" rel="noopener noreferrer">
                                     <img
                                         src="/assets/imgs/theme/icons/icon-twitter-white.svg"
                                         alt="nest"
                                     />
                                 </a>
-                                <a href="https://www.instagram.com/glenechonurseries/?hl=en" target="_blank" rel="noopener noreferrer">
+                                <a href="https://www.instagram.com/glenechonurseries" target="_blank" rel="noopener noreferrer">
                                     <img
                                         src="/assets/imgs/theme/icons/icon-instagram-white.svg"
                                         alt="nest"
