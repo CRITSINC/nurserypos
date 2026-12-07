@@ -306,12 +306,12 @@ const Header = ({ toggleClick, headerStyle = "", isToggled = false }: any) => {
 
                                             </li>
 
-                                            <li>
+                                            {/* <li>
                                                 <Link href="/vendors" className={pathname === "/vendors" ? "active" : ""}>
                                                     Vendors
                                                 </Link>
 
-                                            </li>
+                                            </li> */}
 
                                             <li>
                                                 <Link href="/brands" className={pathname === "/brands" ? "active" : ""}>

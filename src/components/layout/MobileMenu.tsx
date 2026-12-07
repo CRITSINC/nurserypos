@@ -277,7 +277,7 @@ const MobileMenu = ({ isToggled, toggleClick }: any) => {
 
                                     {/* VENDORS */}
 
-                                    <li
+                                    {/* <li
                                         className={
                                             isActive.key == 3
                                                 ? "menu-item-has-children active"
@@ -297,7 +297,7 @@ const MobileMenu = ({ isToggled, toggleClick }: any) => {
                                         >
                                             Vendors
                                         </Link>
-                                    </li>
+                                    </li> */}
 
                                     {/* BRANDS */}
 
