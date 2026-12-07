@@ -23,11 +23,11 @@ const Footer = () => {
                                                 Glen Echo Nurseries
                                             </span>
                                         </p>
-                                       
-                                            <button className="btn" style={{ borderRadius: '50px'}} type="button" onClick={()=> router.push("/products") }>
-                                                Shop Now!
-                                            </button>
-                                    
+
+                                        <button className="btn" style={{ borderRadius: '50px' }} type="button" onClick={() => router.push("/products")}>
+                                            Shop Now!
+                                        </button>
+
                                     </div>
                                     <img
                                         src="/assets/imgs/banner/Mask-Group.png"
@@ -137,7 +137,7 @@ const Footer = () => {
                                                 src="/assets/imgs/theme/icons/icon-clock.svg"
                                                 alt="nest"
                                             />
-                                             <strong>Hours:</strong>
+                                            <strong>Hours:</strong>
                                             <a href="/hours"> Hours</a>
                                         </li>
                                     </ul>
@@ -187,13 +187,13 @@ const Footer = () => {
                                         alt="nest"
                                     />
                                 </a>
-                                <a href="https://www.instagram.com/glenechonurseries" target="_blank" rel="noopener noreferrer">
+                                <a href="https://www.instagram.com/glenechonurseries/?hl=en" target="_blank" rel="noopener noreferrer">
                                     <img
                                         src="/assets/imgs/theme/icons/icon-instagram-white.svg"
                                         alt="nest"
                                     />
                                 </a>
-                            </div>  
+                            </div>
                         </div>
                     </div>
                 </div>

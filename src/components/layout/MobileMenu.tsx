@@ -214,9 +214,8 @@ const MobileMenu = ({ isToggled, toggleClick }: any) => {
                                 </Link>
 
                                 <div
-                                    className={`categori-dropdown-wrap categori-dropdown-active-small ${
-                                        isMenuOpen ? "active" : ""
-                                    }`}
+                                    className={`categori-dropdown-wrap categori-dropdown-active-small ${isMenuOpen ? "active" : ""
+                                        }`}
                                 >
                                     <MobileCategoryDropdown />
                                 </div>
@@ -478,7 +477,7 @@ const MobileMenu = ({ isToggled, toggleClick }: any) => {
                             </Link>
 
                             <Link
-                                href="https://www.instagram.com/glenechonurseries"
+                                href="https://www.instagram.com/glenechonurseries/?hl=en"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
