@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link";
-import BlogSidebar from "../../../components/elements/BlogSidebar";
 import Layout from "../../../components/layout/Layout";
 
 function Terms() {
@@ -13,8 +12,8 @@ function Terms() {
                         <div className="row">
                             <div className="col-xl-10 col-lg-12 m-auto">
                                 <div className="row">
-                                    <div className="col-lg-9">
-                                        <div className="single-page pr-30 mb-lg-0 mb-sm-5">
+                                    <div className="col-lg-12">
+                                        <div className="single-page mb-lg-0 mb-sm-5">
                                             <div className="single-header style-2">
                                                 <h2>Terms of Service</h2>
                                                 <div className="entry-meta meta-1 meta-3 font-xs mt-15 mb-15">
@@ -57,9 +56,6 @@ function Terms() {
                                                 </p>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div className="col-lg-3 primary-sidebar sticky-sidebar">
-                                        <BlogSidebar />
                                     </div>
                                 </div>
                             </div>

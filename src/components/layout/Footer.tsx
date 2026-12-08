@@ -111,26 +111,32 @@ const Footer = () => {
                                                 alt="nest"
                                             />
                                             <strong>Address: </strong>{" "}
-                                            <span>
+                                            <a
+                                                href="https://www.google.com/maps/search/?api=1&query=15070+Airport+Road+Caledon+Ontario+Canada+L7C+2W7"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
                                                 15070 Airport Road Caledon,
                                                 Ontario Canada L7C 2W7
-                                            </span>
+                                            </a>
                                         </li>
                                         <li>
                                             <img
                                                 src="/assets/imgs/theme/icons/icon-contact.svg"
                                                 alt="nest"
                                             />
-                                            <strong>Call Us:</strong>
-                                            <span> 905-584-9973</span>
+                                            <strong>Call Us:</strong>{" "}
+                                            <a href="tel:9055849973">905-584-9973</a>
                                         </li>
                                         <li>
                                             <img
                                                 src="/assets/imgs/theme/icons/icon-email-2.svg"
                                                 alt="nest"
                                             />
-                                            <strong>Email:</strong>
-                                            <span> gardencentre@glenecho.com</span>
+                                            <strong>Email:</strong>{" "}
+                                            <a href="mailto:gardencentre@glenecho.com">
+                                                gardencentre@glenecho.com
+                                            </a>
                                         </li>
                                         <li>
                                             <img
@@ -168,7 +174,9 @@ const Footer = () => {
                                     alt="hotline"
                                 />
                                 <p>
-                                    905-584-9973
+                                    <a href="tel:9055849973" style={{ color: "inherit" }}>
+                                        905-584-9973
+                                    </a>
                                 </p>
                             </div>
                         </div>

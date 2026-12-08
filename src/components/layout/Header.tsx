@@ -334,6 +334,15 @@ const Header = ({ toggleClick, headerStyle = "", isToggled = false }: any) => {
                                 </div>
                             </div>
 
+                            <div className="hotline d-none d-xl-flex align-items-center">
+                                <img src="/assets/imgs/theme/icons/icon-headphone.svg" alt="hotline" />
+                                <p>
+                                    <a href="tel:9055849973" style={{ color: "inherit" }}>
+                                        905-584-9973
+                                    </a>
+                                </p>
+                            </div>
+
                             <div className="header-action-icon-2 d-block d-xl-none">
                                 <div className="burger-icon burger-icon-white" onClick={toggleClick}>
                                     <span className="burger-icon-top"></span>

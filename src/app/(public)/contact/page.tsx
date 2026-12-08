@@ -99,9 +99,19 @@ function Contact() {
                                     <div className="row mb-60">
                                         <div className="col-md-4">
                                             <h4 className="mb-15 text-brand">Shop</h4>
-                                            15070 Airport Road Caledon, Ontario Canada L7C 2W7<br />
-                                            <abbr title="Phone">Phone:</abbr> 905-584-9973<br />
-                                            <abbr title="Email">Email: </abbr>gardencentre@glenecho.com<br />
+                                            <a
+                                                href="https://www.google.com/maps/search/?api=1&query=15070+Airport+Road+Caledon+Ontario+Canada+L7C+2W7"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                15070 Airport Road Caledon, Ontario Canada L7C 2W7
+                                            </a><br />
+                                            <abbr title="Phone">Phone:</abbr>{" "}
+                                            <a href="tel:9055849973">905-584-9973</a><br />
+                                            <abbr title="Email">Email:</abbr>{" "}
+                                            <a href="mailto:gardencentre@glenecho.com">
+                                                gardencentre@glenecho.com
+                                            </a><br />
                                             <a
                                                 href="https://www.google.com/maps/search/?api=1&query=15070+Airport+Road+Caledon+Ontario+L7C+2W7"
                                                 target="_blank"
